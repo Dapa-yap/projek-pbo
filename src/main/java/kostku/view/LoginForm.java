@@ -10,7 +10,7 @@ import javax.swing.JOptionPane;
 import org.mindrot.jbcrypt.BCrypt;
 import java.security.MessageDigest;
 import kostku.util.Koneksi;
-    
+
 /**
  *
  * @author Daffa Dwi
@@ -158,7 +158,7 @@ public class LoginForm extends javax.swing.JFrame {
             return;
         }
 
-        String sql = "SELECT nama, password FROM users WHERE username=?";
+        String sql = "SELECT nama, password, role FROM users WHERE username=?";
         try (PreparedStatement ps = Koneksi.getConnection().prepareStatement(sql)) {
             ps.setString(1, user);
 
@@ -168,12 +168,30 @@ public class LoginForm extends javax.swing.JFrame {
 
                     if (cekPassword(pass, hash)) {
                         String nama = rs.getString("nama");
+                        String role = rs.getString("role");
+
                         this.dispose();
-                        new PembayaranForm(nama).setVisible(true);
+
+                        if ("penghuni".equalsIgnoreCase(role)) {
+                            new PembayaranPenghuniForm(nama).setVisible(true);
+
+                        } else if ("pengelola".equalsIgnoreCase(role)) {
+                            new PembayaranForm(nama).setVisible(true);
+
+                        } else {
+                            JOptionPane.showMessageDialog(
+                                    this, "Role pengguna tidak dikenali."
+                            );
+                            new LoginForm().setVisible(true);
+                        }
+
                         return;
                     }
                 }
-                JOptionPane.showMessageDialog(this, "Username atau password salah.");
+
+                JOptionPane.showMessageDialog(
+                        this, "Username atau password salah."
+                );
                 txtPassword.setText("");
                 txtPassword.requestFocus();
             }
