@@ -10,7 +10,7 @@ public class Koneksi {
     public static Connection getConnection() throws SQLException {
         if (conn == null || conn.isClosed()) {
             conn = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/kostku", "root", "OrigamiJr");
+                "jdbc:mysql://localhost:3306/kostku", "root", "");
         }
         return conn;
     }

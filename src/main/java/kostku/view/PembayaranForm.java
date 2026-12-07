@@ -3,10 +3,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package kostku.view;
-import java.sql.*;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import kostku.util.Koneksi;
+import kostku.model.Pembayaran;
+import kostku.repository.PembayaranRepository;
+import kostku.service.PembayaranService;
 /**
  *
  * @author Daffa Dwi
@@ -15,72 +16,51 @@ public class PembayaranForm extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PembayaranForm.class.getName());
 
-    /**
-     * Creates new form PembayaranForm
-     */
+ 
+    private final PembayaranRepository repo = new PembayaranRepository();
+    private final PembayaranService service = new PembayaranService(repo, repo);
+
     private int idTerpilih = -1;
-private String filterStatus = null; // null = tampilkan semua
+    private String filterStatus = null; // null = tampilkan semua
+
 
 public PembayaranForm(String nama) {
     initComponents();
-    setLocationRelativeTo(null);
-    setResizable(false);
-    setTitle("KostKu - Pembayaran");
-    lblUser.setText(nama + " (Pengelola)");
+        setLocationRelativeTo(null);
+        setResizable(false);
+        setTitle("KostKu - Pembayaran");
+        lblUser.setText(nama + " (Pengelola)");
 
-    // hubungkan tombol filter
-    btnSemua.addActionListener(e -> { filterStatus = null; loadTabel(); });
-    btnMenunggu.addActionListener(e -> { filterStatus = "Menunggu"; loadTabel(); });
-    btnBelum.addActionListener(e -> { filterStatus = "Belum Dibayar"; loadTabel(); });
-    btnTerlambat.addActionListener(e -> { filterStatus = "Terlambat"; loadTabel(); });
+        kosongkanDetail();
+        loadTabel();
 
-    // hubungkan tombol verifikasi dan keluar
-    btnTolak.addActionListener(e -> ubahStatus("Belum Dibayar"));
-    btnKeluar.addActionListener(e -> {
-        this.dispose();
-        new LoginForm().setVisible(true);
-    });
-
-    kosongkanDetail();
-    loadTabel();
-
-    // klik baris tabel -> tampilkan detail di kartu kanan
-    tblPembayaran.getSelectionModel().addListSelectionListener(e -> {
-        if (!e.getValueIsAdjusting()) tampilkanDetail();
-    });
-}
-
-private String rupiah(int angka) {
-    return "Rp " + String.format("%,d", angka).replace(',', '.');
-}
+        // klik baris tabel -> tampilkan detail di kartu kanan
+        tblPembayaran.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) tampilkanDetail();
+        });
+    }
 
 private void loadTabel() {
     DefaultTableModel m = new DefaultTableModel(
-        new String[]{"ID", "Penghuni", "Kamar", "Periode", "Jumlah", "Jatuh Tempo", "Status"}, 0) {
-        public boolean isCellEditable(int r, int c) { return false; }
-    };
-    String sql = "SELECT id_bayar, penghuni, kamar, periode, jumlah, jatuh_tempo, status "
-               + "FROM pembayaran "
-               + (filterStatus == null ? "" : "WHERE status=? ")
-               + "ORDER BY jatuh_tempo DESC, id_bayar";
-    try (PreparedStatement ps = Koneksi.getConnection().prepareStatement(sql)) {
-        if (filterStatus != null) ps.setString(1, filterStatus);
-        ResultSet rs = ps.executeQuery();
-        while (rs.next()) {
-            m.addRow(new Object[]{
-                rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4),
-                rupiah(rs.getInt(5)), rs.getDate(6), rs.getString(7)
-            });
+            new String[]{"ID", "Penghuni", "Kamar", "Periode", "Jumlah", "Jatuh Tempo", "Status"}, 0) {
+            public boolean isCellEditable(int r, int c) { return false; }
+        };
+        try {
+            for (Pembayaran p : service.ambilTagihan(filterStatus)) {
+                m.addRow(new Object[]{
+                    p.getId(), p.getPenghuni(), p.getKamar(), p.getPeriode(),
+                    service.formatRupiah(p.getJumlah()), p.getJatuhTempo(), p.getStatus()
+                });
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
         }
-    } catch (SQLException e) {
-        JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        tblPembayaran.setModel(m);
+        tblPembayaran.getColumnModel().getColumn(0).setMinWidth(0);
+        tblPembayaran.getColumnModel().getColumn(0).setMaxWidth(0); // sembunyikan kolom ID
+        tblPembayaran.setRowHeight(28);
+        kosongkanDetail();
     }
-    tblPembayaran.setModel(m);
-    tblPembayaran.getColumnModel().getColumn(0).setMinWidth(0);
-    tblPembayaran.getColumnModel().getColumn(0).setMaxWidth(0); // sembunyikan kolom ID
-    tblPembayaran.setRowHeight(28);
-    kosongkanDetail();
-}
 
 private void tampilkanDetail() {
     int row = tblPembayaran.getSelectedRow();
@@ -104,22 +84,23 @@ private void kosongkanDetail() {
     lblStatus.setText("");
 }
 
-private void ubahStatus(String statusBaru) {
+private void ubahStatus(boolean terima) {
     if (idTerpilih < 0) {
-        JOptionPane.showMessageDialog(this, "Pilih tagihan dulu.");
-        return;
+            JOptionPane.showMessageDialog(this, "Pilih tagihan dulu.");
+            return;
+        }
+        try {
+            if (terima) {
+                service.terima(idTerpilih);
+            } else {
+                service.tolak(idTerpilih);
+            }
+            loadTabel();
+            JOptionPane.showMessageDialog(this, "Status berhasil diubah.");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        }
     }
-    try (PreparedStatement ps = Koneksi.getConnection()
-            .prepareStatement("UPDATE pembayaran SET status=? WHERE id_bayar=?")) {
-        ps.setString(1, statusBaru);
-        ps.setInt(2, idTerpilih);
-        ps.executeUpdate();
-        loadTabel();
-        JOptionPane.showMessageDialog(this, "Status diubah menjadi " + statusBaru + ".");
-    } catch (SQLException e) {
-        JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
-    }
-}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -416,7 +397,7 @@ private void ubahStatus(String statusBaru) {
 
     private void btnTerimaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTerimaActionPerformed
         // TODO add your handling code here:
-                ubahStatus("Lunas");
+                ubahStatus(true);
     }//GEN-LAST:event_btnTerimaActionPerformed
 
     private void btnSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSemuaActionPerformed
@@ -445,7 +426,7 @@ private void ubahStatus(String statusBaru) {
 
     private void btnTolakActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTolakActionPerformed
         // TODO add your handling code here:
-                ubahStatus("Belum Dibayar");
+                ubahStatus(false);
     }//GEN-LAST:event_btnTolakActionPerformed
 
     private void btnKeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKeluarActionPerformed
