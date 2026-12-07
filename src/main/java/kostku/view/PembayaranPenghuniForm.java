@@ -3,15 +3,17 @@
  * Backend JDBC berada langsung di class ini.
  */
 package kostku.view;
-
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import kostku.model.Pembayaran;
+import kostku.repository.PembayaranPenghuniRepository;
+import kostku.service.PembayaranPenghuniService;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import kostku.util.Koneksi;
+
 
 public class PembayaranPenghuniForm extends javax.swing.JFrame {
+
+     private final PembayaranPenghuniRepository repo = new PembayaranPenghuniRepository();
+    private final PembayaranPenghuniService service = new PembayaranPenghuniService(repo, repo);
 
     private final String namaPenghuni;
     private int idTerpilih = -1;
@@ -37,9 +39,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         });
     }
 
-    private String rupiah(int angka) {
-        return "Rp " + String.format("%,d", angka).replace(',', '.');
-    }
+  
 
     // Mengambil hanya tagihan milik penghuni yang sedang login.
     private void loadTabel() {
@@ -47,21 +47,12 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
             new String[]{"ID", "Periode", "Kamar", "Jumlah", "Jatuh Tempo", "Status"}, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
-        String sql = "SELECT id_bayar, periode, kamar, jumlah, jatuh_tempo, status "
-                   + "FROM pembayaran WHERE penghuni=? "
-                   + (filterStatus == null ? "" : "AND status=? ")
-                   + "ORDER BY jatuh_tempo DESC, id_bayar DESC";
-        try (PreparedStatement ps = Koneksi.getConnection().prepareStatement(sql)) {
-            ps.setString(1, namaPenghuni);
-            if (filterStatus != null) ps.setString(2, filterStatus);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    m.addRow(new Object[]{rs.getInt("id_bayar"), rs.getString("periode"),
-                        rs.getString("kamar"), rupiah(rs.getInt("jumlah")),
-                        rs.getDate("jatuh_tempo"), rs.getString("status")});
-                }
+                 try {
+            for (Pembayaran p : service.ambilTagihan(namaPenghuni, filterStatus)) {
+                m.addRow(new Object[]{p.getId(), p.getPeriode(), p.getKamar(),
+                    service.formatRupiah(p.getJumlah()), p.getJatuhTempo(), p.getStatus()});
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal mengambil tagihan: " + e.getMessage());
         }
         tblPembayaran.setModel(m);
@@ -85,7 +76,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         lblJumlah.setText("Jumlah: " + tblPembayaran.getValueAt(row, 3));
         lblStatus.setText("Status: " + tblPembayaran.getValueAt(row, 5));
         String status = tblPembayaran.getValueAt(row, 5).toString();
-        btnTerima.setEnabled(status.equalsIgnoreCase("Belum Dibayar") || status.equalsIgnoreCase("Terlambat"));
+        btnTerima.setEnabled(service.bisaDiajukan(status));
     }
 
     private void kosongkanDetail() {
@@ -105,16 +96,14 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         int konfirmasi = JOptionPane.showConfirmDialog(this,
             "Ajukan pembayaran untuk tagihan ini?", "Konfirmasi", JOptionPane.YES_NO_OPTION);
         if (konfirmasi != JOptionPane.YES_OPTION) return;
-        String sql = "UPDATE pembayaran SET status='Menunggu' "
-                   + "WHERE id_bayar=? AND penghuni=? AND status IN ('Belum Dibayar','Terlambat')";
-        try (PreparedStatement ps = Koneksi.getConnection().prepareStatement(sql)) {
-            ps.setInt(1, idTerpilih);
-            ps.setString(2, namaPenghuni);
-            int hasil = ps.executeUpdate();
-            if (hasil > 0) JOptionPane.showMessageDialog(this, "Pengajuan pembayaran berhasil dikirim. Menunggu verifikasi pengelola.");
-            else JOptionPane.showMessageDialog(this, "Tagihan tidak dapat diajukan. Periksa status pembayaran.");
+                try {
+            if (service.ajukan(idTerpilih, namaPenghuni)) {
+                JOptionPane.showMessageDialog(this, "Pengajuan pembayaran berhasil dikirim. Menunggu verifikasi pengelola.");
+            } else {
+                JOptionPane.showMessageDialog(this, "Tagihan tidak dapat diajukan. Periksa status pembayaran.");
+            }
             loadTabel();
-        } catch (SQLException e) {
+        } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal mengajukan pembayaran: " + e.getMessage());
         }
     }
