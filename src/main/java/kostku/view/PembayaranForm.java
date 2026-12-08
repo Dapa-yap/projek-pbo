@@ -33,6 +33,7 @@ public PembayaranForm(String nama) {
 
         kosongkanDetail();
         loadTabel();
+        MenuPengelola.pasang(this, nama);
 
         // klik baris tabel -> tampilkan detail di kartu kanan
         tblPembayaran.getSelectionModel().addListSelectionListener(e -> {
