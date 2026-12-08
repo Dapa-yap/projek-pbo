@@ -20,24 +20,30 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
     private String filterStatus = null;
 
     public PembayaranPenghuniForm(String nama) {
-        initComponents();
-        this.namaPenghuni = nama;
-        setLocationRelativeTo(null);
-        setResizable(false);
-        setTitle("KostKu - Pembayaran Penghuni");
-        lblUser.setText(nama + " (Penghuni)");
-        lblSub.setText("Tagihan dan riwayat pembayaran Anda");
-        lblVerifJudul.setText("Detail Tagihan");
-        btnTerima.setText("Ajukan Bayar");
-        btnTolak.setText("Muat Ulang");
+    initComponents();
 
+    this.namaPenghuni = nama;
 
-        kosongkanDetail();
-        loadTabel();
-        tblPembayaran.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) tampilkanDetail();
-        });
-    }
+    setLocationRelativeTo(null);
+    setResizable(false);
+    setTitle("KostKu - Pembayaran Penghuni");
+
+    lblUser.setText(nama + " (Penghuni)");
+    lblSub.setText("Tagihan dan riwayat pembayaran Anda");
+    lblVerifJudul.setText("Detail Tagihan");
+
+    btnAjukanBayar.setText("Ajukan Bayar");
+    btnMuatUlang.setText("Muat Ulang");
+
+    kosongkanDetail();
+    loadTabel();
+
+    tblPembayaran.getSelectionModel().addListSelectionListener(e -> {
+        if (!e.getValueIsAdjusting()) {
+            tampilkanDetail();
+        }
+    });
+}
 
   
 
@@ -76,7 +82,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         lblJumlah.setText("Jumlah: " + tblPembayaran.getValueAt(row, 3));
         lblStatus.setText("Status: " + tblPembayaran.getValueAt(row, 5));
         String status = tblPembayaran.getValueAt(row, 5).toString();
-        btnTerima.setEnabled(service.bisaDiajukan(status));
+        btnAjukanBayar.setEnabled(service.bisaDiajukan(status));
     }
 
     private void kosongkanDetail() {
@@ -84,7 +90,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         lblInfo.setText("Pilih tagihan untuk melihat detail pembayaran.");
         lblPenghuni.setText(""); lblKamar.setText(""); lblPeriode.setText("");
         lblJumlah.setText(""); lblStatus.setText("");
-        btnTerima.setEnabled(false);
+        btnAjukanBayar.setEnabled(false);
     }
 
     // Penghuni mengajukan pembayaran; status berubah menjadi Menunggu verifikasi.
@@ -123,6 +129,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         btnSurvey = new javax.swing.JButton();
         lblUser = new javax.swing.JLabel();
         btnKeluar = new javax.swing.JButton();
+        btnPengaduan = new javax.swing.JButton();
         jPanel4 = new javax.swing.JPanel();
         lblJudul = new javax.swing.JLabel();
         lblSub = new javax.swing.JLabel();
@@ -143,8 +150,8 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         lblPeriode = new javax.swing.JLabel();
         lblJumlah = new javax.swing.JLabel();
         lblStatus = new javax.swing.JLabel();
-        btnTerima = new javax.swing.JButton();
-        btnTolak = new javax.swing.JButton();
+        btnAjukanBayar = new javax.swing.JButton();
+        btnMuatUlang = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -161,6 +168,9 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         btnKeluar.setText("Keluar");
         btnKeluar.addActionListener(this::btnKeluarActionPerformed);
 
+        btnPengaduan.setText("Pengaduan");
+        btnPengaduan.addActionListener(this::btnPengaduanActionPerformed);
+
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
@@ -171,16 +181,18 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
                         .addGap(29, 29, 29)
                         .addComponent(jLabel1))
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(18, 18, 18)
-                        .addComponent(btnPembayaran))
-                    .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGap(26, 26, 26)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(btnSurvey)
                             .addComponent(lblUser)))
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGap(41, 41, 41)
-                        .addComponent(btnKeluar)))
+                        .addComponent(btnKeluar))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(18, 18, 18)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(btnPembayaran, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnPengaduan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
@@ -192,7 +204,9 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
                 .addComponent(btnPembayaran)
                 .addGap(18, 18, 18)
                 .addComponent(btnSurvey)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 847, Short.MAX_VALUE)
+                .addGap(18, 18, 18)
+                .addComponent(btnPengaduan)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(lblUser, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnKeluar)
@@ -223,19 +237,33 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(0, 0, 0));
         jLabel2.setText("Daftar Tagihan");
 
         jScrollPane1.setBackground(new java.awt.Color(51, 0, 255));
         jScrollPane1.setForeground(new java.awt.Color(51, 153, 0));
 
         tblPembayaran.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
+            new Object [][] {
+
+            },
             new String [] {
                 "ID", "Periode", "Kamar", "Jumlah", "Jatuh Tempo", "Status"
             }
         ) {
-            public boolean isCellEditable(int row, int column) { return false; }
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.sql.Date.class, java.lang.String.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
         });
         jScrollPane1.setViewportView(tblPembayaran);
 
@@ -265,11 +293,11 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
 
         lblInfo.setText("<html>Pilih tagihan untuk melihat detail pembayaran.</html>");
 
-        btnTerima.setText("Ajukan Bayar");
-        btnTerima.addActionListener(this::btnTerimaActionPerformed);
+        btnAjukanBayar.setText("Ajukan Bayar");
+        btnAjukanBayar.addActionListener(this::btnAjukanBayarActionPerformed);
 
-        btnTolak.setText("Muat Ulang");
-        btnTolak.addActionListener(this::btnTolakActionPerformed);
+        btnMuatUlang.setText("Muat Ulang");
+        btnMuatUlang.addActionListener(this::btnMuatUlangActionPerformed);
 
         javax.swing.GroupLayout PanelVerifikasiLayout = new javax.swing.GroupLayout(PanelVerifikasi);
         PanelVerifikasi.setLayout(PanelVerifikasiLayout);
@@ -289,7 +317,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
                                         .addGroup(PanelVerifikasiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                                             .addComponent(lblKamar, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 112, Short.MAX_VALUE)
                                             .addComponent(lblPenghuni, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-                                .addGap(0, 39, Short.MAX_VALUE))))
+                                .addGap(0, 0, Short.MAX_VALUE))))
                     .addGroup(PanelVerifikasiLayout.createSequentialGroup()
                         .addContainerGap()
                         .addGroup(PanelVerifikasiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
@@ -299,9 +327,9 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
                 .addContainerGap())
             .addGroup(PanelVerifikasiLayout.createSequentialGroup()
                 .addGap(19, 19, 19)
-                .addComponent(btnTerima)
+                .addComponent(btnAjukanBayar)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnTolak)
+                .addComponent(btnMuatUlang)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         PanelVerifikasiLayout.setVerticalGroup(
@@ -323,8 +351,8 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
                 .addComponent(lblStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(70, 70, 70)
                 .addGroup(PanelVerifikasiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnTerima)
-                    .addComponent(btnTolak))
+                    .addComponent(btnAjukanBayar)
+                    .addComponent(btnMuatUlang))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -371,7 +399,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(PanelVerifikasi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(54, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -394,13 +422,21 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnPengaduanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPengaduanActionPerformed
+        // TODO add your handling code here:
+        PengaduanPenghuniForm form = new PengaduanPenghuniForm(namaPenghuni);
+    form.setLocationRelativeTo(this);
+    form.setVisible(true);
+    this.dispose();
+    }//GEN-LAST:event_btnPengaduanActionPerformed
+
     private void btnLunasActionPerformed(java.awt.event.ActionEvent evt) { filterStatus = "Lunas"; loadTabel(); }
-    private void btnTerimaActionPerformed(java.awt.event.ActionEvent evt) { ajukanPembayaran(); }
+    private void btnAjukanBayarActionPerformed(java.awt.event.ActionEvent evt) {ajukanPembayaran(); }
     private void btnSemuaActionPerformed(java.awt.event.ActionEvent evt) { filterStatus = null; loadTabel(); }
     private void btnMenungguActionPerformed(java.awt.event.ActionEvent evt) { filterStatus = "Menunggu"; loadTabel(); }
     private void btnBelumActionPerformed(java.awt.event.ActionEvent evt) { filterStatus = "Belum Dibayar"; loadTabel(); }
     private void btnTerlambatActionPerformed(java.awt.event.ActionEvent evt) { filterStatus = "Terlambat"; loadTabel(); }
-    private void btnTolakActionPerformed(java.awt.event.ActionEvent evt) { loadTabel(); }
+    private void btnMuatUlangActionPerformed(java.awt.event.ActionEvent evt) { loadTabel();}
     private void btnKeluarActionPerformed(java.awt.event.ActionEvent evt) { dispose(); new LoginForm().setVisible(true); }
     private void btnSurveyActionPerformed(java.awt.event.ActionEvent evt) { JOptionPane.showMessageDialog(this, "Halaman Survey belum dibuat."); }
 
@@ -410,16 +446,17 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel PanelVerifikasi;
+    private javax.swing.JButton btnAjukanBayar;
     private javax.swing.JButton btnBelum;
     private javax.swing.JButton btnKeluar;
     private javax.swing.JButton btnLunas;
     private javax.swing.JButton btnMenunggu;
+    private javax.swing.JButton btnMuatUlang;
     private javax.swing.JButton btnPembayaran;
+    private javax.swing.JButton btnPengaduan;
     private javax.swing.JButton btnSemua;
     private javax.swing.JButton btnSurvey;
-    private javax.swing.JButton btnTerima;
     private javax.swing.JButton btnTerlambat;
-    private javax.swing.JButton btnTolak;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;

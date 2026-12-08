@@ -53,10 +53,6 @@
                           <Component id="jLabel1" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <Group type="102" alignment="0" attributes="0">
-                          <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
-                          <Component id="btnPembayaran" min="-2" max="-2" attributes="0"/>
-                      </Group>
-                      <Group type="102" alignment="0" attributes="0">
                           <EmptySpace min="-2" pref="26" max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="0" attributes="0">
                               <Component id="btnSurvey" min="-2" max="-2" attributes="0"/>
@@ -66,6 +62,13 @@
                       <Group type="102" alignment="0" attributes="0">
                           <EmptySpace min="-2" pref="41" max="-2" attributes="0"/>
                           <Component id="btnKeluar" min="-2" max="-2" attributes="0"/>
+                      </Group>
+                      <Group type="102" alignment="0" attributes="0">
+                          <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
+                          <Group type="103" groupAlignment="0" max="-2" attributes="0">
+                              <Component id="btnPembayaran" max="32767" attributes="0"/>
+                              <Component id="btnPengaduan" max="32767" attributes="0"/>
+                          </Group>
                       </Group>
                   </Group>
                   <EmptySpace pref="16" max="32767" attributes="0"/>
@@ -81,7 +84,9 @@
                   <Component id="btnPembayaran" min="-2" max="-2" attributes="0"/>
                   <EmptySpace type="separate" max="-2" attributes="0"/>
                   <Component id="btnSurvey" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace pref="847" max="32767" attributes="0"/>
+                  <EmptySpace type="separate" max="-2" attributes="0"/>
+                  <Component id="btnPengaduan" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace max="32767" attributes="0"/>
                   <Component id="lblUser" min="-2" pref="30" max="-2" attributes="0"/>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Component id="btnKeluar" min="-2" max="-2" attributes="0"/>
@@ -123,6 +128,14 @@
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnKeluarActionPerformed"/>
+          </Events>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnPengaduan">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Pengaduan"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnPengaduanActionPerformed"/>
           </Events>
         </Component>
       </SubComponents>
@@ -178,7 +191,7 @@
                       <Component id="PanelVerifikasi" max="32767" attributes="0"/>
                       <Component id="jPanel1" max="32767" attributes="0"/>
                   </Group>
-                  <EmptySpace max="32767" attributes="0"/>
+                  <EmptySpace pref="54" max="32767" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
@@ -278,9 +291,6 @@
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="14" style="1"/>
                 </Property>
-                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color blue="0" green="0" red="0" type="rgb"/>
-                </Property>
                 <Property name="text" type="java.lang.String" value="Daftar Tagihan"/>
               </Properties>
             </Component>
@@ -353,9 +363,9 @@
                   </Group>
                   <Group type="102" alignment="0" attributes="0">
                       <EmptySpace min="-2" pref="19" max="-2" attributes="0"/>
-                      <Component id="btnAjukan Bayar" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnAjukanBayar" min="-2" max="-2" attributes="0"/>
                       <EmptySpace type="unrelated" max="-2" attributes="0"/>
-                      <Component id="btnMuat Ulang" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnMuatUlang" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="32767" attributes="0"/>
                   </Group>
               </Group>
@@ -379,8 +389,8 @@
                       <Component id="lblStatus" min="-2" pref="33" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="70" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
-                          <Component id="btnAjukan Bayar" alignment="3" min="-2" max="-2" attributes="0"/>
-                          <Component id="btnMuat Ulang" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnAjukanBayar" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnMuatUlang" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace max="32767" attributes="0"/>
                   </Group>
@@ -411,20 +421,20 @@
             </Component>
             <Component class="javax.swing.JLabel" name="lblStatus">
             </Component>
-            <Component class="javax.swing.JButton" name="btnAjukan Bayar">
+            <Component class="javax.swing.JButton" name="btnAjukanBayar">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Ajukan Bayar"/>
               </Properties>
               <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnAjukan BayarActionPerformed"/>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnAjukanBayarActionPerformed"/>
               </Events>
             </Component>
-            <Component class="javax.swing.JButton" name="btnMuat Ulang">
+            <Component class="javax.swing.JButton" name="btnMuatUlang">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Muat Ulang"/>
               </Properties>
               <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnMuat UlangActionPerformed"/>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnMuatUlangActionPerformed"/>
               </Events>
             </Component>
           </SubComponents>
