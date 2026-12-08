@@ -15,6 +15,8 @@ public class MenuPengelola {
         tambah(menu, asal, "Pembayaran", n -> new PembayaranForm(n), nama);
         tambah(menu, asal, "Data Kamar", n -> new FormKamar(n), nama);
         tambah(menu, asal, "Data Penghuni", n -> new FormDataPenghuni(n), nama);
+        tambah(menu, asal, "Rincian Pembayaran", n -> new RincianPembayaranForm(n), nama);
+        tambah(menu, asal, "Pengaduan", n -> new PengaduanForm(n), nama);
 
         JMenuBar bar = new JMenuBar();
         bar.add(menu);
