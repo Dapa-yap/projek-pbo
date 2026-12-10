@@ -54,8 +54,9 @@ public class PengaduanPenghuniForm extends javax.swing.JFrame {
         logo.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 0));
         JButton btnPembayaranMenu = new JButton("Pembayaran");
         JButton btnPengaduanMenu = new JButton("Pengaduan");
+        JButton btnPindahMenu = new JButton("Pindah Kamar");
         JButton btnKeluarMenu = new JButton("Keluar");
-        for (JButton b : new JButton[]{btnPembayaranMenu, btnPengaduanMenu, btnKeluarMenu}) {
+        for (JButton b : new JButton[]{btnPembayaranMenu, btnPengaduanMenu, btnPindahMenu, btnKeluarMenu}) {
             b.setAlignmentX(Component.CENTER_ALIGNMENT);
             b.setMaximumSize(new Dimension(150, 30));
         }
@@ -64,6 +65,10 @@ public class PengaduanPenghuniForm extends javax.swing.JFrame {
             new PembayaranPenghuniForm(idUser, namaPenghuni).setVisible(true);
         });
         btnPengaduanMenu.setEnabled(false);
+        btnPindahMenu.addActionListener(e -> {
+            dispose();
+            new PindahKamarPenghuniForm(idUser, namaPenghuni).setVisible(true);
+        });
         btnKeluarMenu.addActionListener(e -> {
             dispose();
             new LoginForm().setVisible(true);
@@ -72,6 +77,8 @@ public class PengaduanPenghuniForm extends javax.swing.JFrame {
         sidebar.add(btnPembayaranMenu);
         sidebar.add(Box.createVerticalStrut(20));
         sidebar.add(btnPengaduanMenu);
+        sidebar.add(Box.createVerticalStrut(20));
+        sidebar.add(btnPindahMenu);
         sidebar.add(Box.createVerticalGlue());
         JLabel user = new JLabel(namaPenghuni + " (Penghuni)");
         user.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 8));

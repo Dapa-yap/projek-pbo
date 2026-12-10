@@ -134,6 +134,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         lblUser = new javax.swing.JLabel();
         btnKeluar = new javax.swing.JButton();
         btnPengaduan = new javax.swing.JButton();
+        btnPindahKamar = new javax.swing.JButton();
         jPanel4 = new javax.swing.JPanel();
         lblJudul = new javax.swing.JLabel();
         lblSub = new javax.swing.JLabel();
@@ -175,6 +176,9 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
         btnPengaduan.setText("Pengaduan");
         btnPengaduan.addActionListener(this::btnPengaduanActionPerformed);
 
+        btnPindahKamar.setText("Pindah Kamar");
+        btnPindahKamar.addActionListener(this::btnPindahKamarActionPerformed);
+
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
@@ -196,7 +200,8 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(btnPembayaran, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btnPengaduan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                            .addComponent(btnPengaduan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnPindahKamar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
@@ -210,6 +215,8 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
                 .addComponent(btnSurvey)
                 .addGap(18, 18, 18)
                 .addComponent(btnPengaduan)
+                .addGap(18, 18, 18)
+                .addComponent(btnPindahKamar)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(lblUser, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -434,6 +441,13 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
     this.dispose();
     }//GEN-LAST:event_btnPengaduanActionPerformed
 
+    private void btnPindahKamarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPindahKamarActionPerformed
+        PindahKamarPenghuniForm form = new PindahKamarPenghuniForm(idUser, namaPenghuni);
+        form.setLocationRelativeTo(this);
+        form.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnPindahKamarActionPerformed
+
     private void btnLunasActionPerformed(java.awt.event.ActionEvent evt) { filterStatus = "Lunas"; loadTabel(); }
     private void btnAjukanBayarActionPerformed(java.awt.event.ActionEvent evt) {ajukanPembayaran(); }
     private void btnSemuaActionPerformed(java.awt.event.ActionEvent evt) { filterStatus = null; loadTabel(); }
@@ -458,6 +472,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
     private javax.swing.JButton btnMuatUlang;
     private javax.swing.JButton btnPembayaran;
     private javax.swing.JButton btnPengaduan;
+    private javax.swing.JButton btnPindahKamar;
     private javax.swing.JButton btnSemua;
     private javax.swing.JButton btnSurvey;
     private javax.swing.JButton btnTerlambat;

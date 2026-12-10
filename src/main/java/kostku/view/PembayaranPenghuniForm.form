@@ -68,6 +68,7 @@
                           <Group type="103" groupAlignment="0" max="-2" attributes="0">
                               <Component id="btnPembayaran" max="32767" attributes="0"/>
                               <Component id="btnPengaduan" max="32767" attributes="0"/>
+                              <Component id="btnPindahKamar" max="32767" attributes="0"/>
                           </Group>
                       </Group>
                   </Group>
@@ -86,6 +87,8 @@
                   <Component id="btnSurvey" min="-2" max="-2" attributes="0"/>
                   <EmptySpace type="separate" max="-2" attributes="0"/>
                   <Component id="btnPengaduan" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace type="separate" max="-2" attributes="0"/>
+                  <Component id="btnPindahKamar" min="-2" max="-2" attributes="0"/>
                   <EmptySpace max="32767" attributes="0"/>
                   <Component id="lblUser" min="-2" pref="30" max="-2" attributes="0"/>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
@@ -136,6 +139,14 @@
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnPengaduanActionPerformed"/>
+          </Events>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnPindahKamar">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Pindah Kamar"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnPindahKamarActionPerformed"/>
           </Events>
         </Component>
       </SubComponents>

@@ -32,6 +32,9 @@ public class MenuPengelola {
         tambah(menu, asal, "Pengaduan",
                 n -> new PengaduanForm(n, idUserAdmin), nama);
 
+        tambah(menu, asal, "Pindah Kamar",
+                n -> new PindahKamarForm(n, idUserAdmin), nama);
+
         JMenuBar bar = new JMenuBar();
         bar.add(menu);
         // Logout: konfirmasi dulu, lalu kembali ke halaman login
