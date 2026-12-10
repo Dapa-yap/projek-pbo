@@ -16,12 +16,16 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
     private final PembayaranPenghuniService service = new PembayaranPenghuniService(repo, repo);
 
     private final String namaPenghuni;
+    private final int idUser;
     private int idTerpilih = -1;
     private String filterStatus = null;
 
-    public PembayaranPenghuniForm(String nama) {
+    public PembayaranPenghuniForm(String nama) { this(0, nama); }
+
+    public PembayaranPenghuniForm(int idUser, String nama) {
     initComponents();
 
+    this.idUser = idUser;
     this.namaPenghuni = nama;
 
     setLocationRelativeTo(null);
@@ -54,7 +58,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
                  try {
-            for (Pembayaran p : service.ambilTagihan(namaPenghuni, filterStatus)) {
+            for (Pembayaran p : service.ambilTagihan(idUser, filterStatus)) {
                 m.addRow(new Object[]{p.getId(), p.getPeriode(), p.getKamar(),
                     service.formatRupiah(p.getJumlah()), p.getJatuhTempo(), p.getStatus()});
             }
@@ -103,7 +107,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
             "Ajukan pembayaran untuk tagihan ini?", "Konfirmasi", JOptionPane.YES_NO_OPTION);
         if (konfirmasi != JOptionPane.YES_OPTION) return;
                 try {
-            if (service.ajukan(idTerpilih, namaPenghuni)) {
+            if (service.ajukan(idTerpilih, idUser)) {
                 JOptionPane.showMessageDialog(this, "Pengajuan pembayaran berhasil dikirim. Menunggu verifikasi pengelola.");
             } else {
                 JOptionPane.showMessageDialog(this, "Tagihan tidak dapat diajukan. Periksa status pembayaran.");
@@ -424,7 +428,7 @@ public class PembayaranPenghuniForm extends javax.swing.JFrame {
 
     private void btnPengaduanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPengaduanActionPerformed
         // TODO add your handling code here:
-        PengaduanPenghuniForm form = new PengaduanPenghuniForm(namaPenghuni);
+        PengaduanPenghuniForm form = new PengaduanPenghuniForm(idUser, namaPenghuni);
     form.setLocationRelativeTo(this);
     form.setVisible(true);
     this.dispose();

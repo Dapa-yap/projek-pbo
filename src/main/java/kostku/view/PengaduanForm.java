@@ -3,21 +3,25 @@ package kostku.view;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import kostku.model.PengaduanPengelola;
-import kostku.model.StatusPengaduan;
+import kostku.model.Pengaduan;
 import kostku.service.PengaduanServicePengelola;
 
 public class PengaduanForm extends javax.swing.JFrame {
 
-    private final PengaduanServicePengelola service = new PengaduanServicePengelola();
-    private List<PengaduanPengelola> data = List.of();
-    private StatusPengaduan filter = null; // null = tampilkan semua
+    private final PengaduanServicePengelola service
+            = new PengaduanServicePengelola();
 
-    public PengaduanForm(String nama) {
+    private List<Pengaduan> data = List.of();
+    private String filter = null;
+    private final int idUserAdmin;
+
+    public PengaduanForm(String nama, int idUserAdmin) {
         initComponents();
+        this.idUserAdmin = idUserAdmin;
+
         setTitle("KostKu - Pengaduan");
         muatData();
-        MenuPengelola.pasang(this, nama);
+        MenuPengelola.pasang(this, nama, idUserAdmin);
     }
 
     private void muatData() {
@@ -25,40 +29,32 @@ public class PengaduanForm extends javax.swing.JFrame {
             data = service.ambilPengaduan(filter);
         } catch (Exception e) {
             data = List.of();
-            JOptionPane.showMessageDialog(this, "Gagal mengambil data: " + e.getMessage());
+            JOptionPane.showMessageDialog(this,
+                    "Gagal mengambil data: " + e.getMessage());
         }
-        DefaultTableModel m = new DefaultTableModel(
-                new String[]{"Kamar", "Deskripsi", "Foto", "Tgl. Diajukan", "Status"}, 0) {
-            @Override
-            public boolean isCellEditable(int r, int c) { return false; }
-        };
-        for (PengaduanPengelola p : data) {
-            m.addRow(new Object[]{p.getKamar(), p.getDeskripsi(),
-                service.labelFoto(p.getJumlahFoto()), service.formatTanggal(p), p.getStatus()});
-        }
-        tblPengaduan.setModel(m);
-        lblTotal.setText("Total Pengaduan: " + data.size());
-        lblInfo.setText("Belum Selesai: " + service.hitungBelumSelesai(data));
-    }
 
-    private void ubahStatusTerpilih() {
-        int baris = tblPengaduan.getSelectedRow();
-        if (baris < 0) {
-            JOptionPane.showMessageDialog(this, "Pilih pengaduan dulu.");
-            return;
+        DefaultTableModel m = new DefaultTableModel(
+                new String[]{"Kamar", "Deskripsi", "Tgl. Diajukan", "Status"}, 0) {
+            @Override
+            public boolean isCellEditable(int r, int c) {
+                return false;
+            }
+        };
+
+        for (Pengaduan p : data) {
+            m.addRow(new Object[]{
+                p.getKamar(),
+                p.getDeskripsi(),
+                service.formatTanggal(p),
+                p.getStatus()
+            });
         }
-        PengaduanPengelola p = data.get(baris);
-        StatusPengaduan sekarang = StatusPengaduan.dari(p.getStatus());
-        StatusPengaduan pilihan = (StatusPengaduan) JOptionPane.showInputDialog(this,
-                "Ubah status pengaduan kamar " + p.getKamar() + ":", "Ubah Status",
-                JOptionPane.PLAIN_MESSAGE, null, StatusPengaduan.values(), sekarang);
-        if (pilihan == null || pilihan == sekarang) return;
-        try {
-            service.ubahStatus(p.getId(), pilihan);
-            muatData();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal mengubah status: " + e.getMessage());
-        }
+
+        tblPengaduan.setModel(m);
+
+        lblTotal.setText("Total Pengaduan: " + data.size());
+        lblInfo.setText("Belum Selesai: "
+                + service.hitungBelumSelesai(data));
     }
 
     /**
@@ -246,17 +242,17 @@ public class PengaduanForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnSemuaActionPerformed
 
     private void btnDiajukanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDiajukanActionPerformed
-        filter = StatusPengaduan.DIAJUKAN;
+        filter = "Menunggu";
         muatData();
     }//GEN-LAST:event_btnDiajukanActionPerformed
 
     private void btnDiprosesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDiprosesActionPerformed
-        filter = StatusPengaduan.DIPROSES;
+        filter = "Diproses";
         muatData();
     }//GEN-LAST:event_btnDiprosesActionPerformed
 
     private void btnSelesaiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSelesaiActionPerformed
-        filter = StatusPengaduan.SELESAI;
+        filter = "Selesai";
         muatData();
     }//GEN-LAST:event_btnSelesaiActionPerformed
 
@@ -265,7 +261,69 @@ public class PengaduanForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnUbahActionPerformed
 
     public static void main(String args[]) {
-        java.awt.EventQueue.invokeLater(() -> new PengaduanForm("Pak Hartono").setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new LoginForm().setVisible(true));
+    }
+
+    private void ubahStatusTerpilih() {
+        int baris = tblPengaduan.getSelectedRow();
+
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Pilih pengaduan dulu.");
+            return;
+        }
+
+        Pengaduan p = data.get(tblPengaduan.convertRowIndexToModel(baris));
+
+        String[] pilihanStatus = {
+            "Menunggu", "Diproses", "Selesai", "Ditolak"
+        };
+
+        String statusBaru = (String) JOptionPane.showInputDialog(
+                this,
+                "Ubah status pengaduan kamar " + p.getKamar(),
+                "Ubah Status",
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                pilihanStatus,
+                p.getStatus()
+        );
+
+        if (statusBaru == null) {
+            return;
+        }
+
+        String tanggapan = JOptionPane.showInputDialog(
+                this,
+                "Masukkan tanggapan pengelola:"
+        );
+
+        if (tanggapan == null) {
+            return;
+        }
+
+        try {
+            System.out.println("ID Admin: " + idUserAdmin);
+            System.out.println("ID Pengaduan: " + p.getId());
+            System.out.println("Status Baru: " + statusBaru);
+            System.out.println("Tanggapan: " + tanggapan);
+
+            service.ubahStatus(
+                    p.getId(),
+                    statusBaru,
+                    tanggapan,
+                    idUserAdmin
+            );
+
+            JOptionPane.showMessageDialog(this,
+                    "Pengaduan berhasil diperbarui.");
+
+            muatData();
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this,
+                    "Gagal mengubah status: " + e.getMessage());
+        }
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

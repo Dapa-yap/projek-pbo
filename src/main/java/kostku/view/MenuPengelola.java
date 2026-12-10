@@ -6,17 +6,30 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import java.util.function.Function;
 
-/** Menu bersama untuk semua form pengelola. */
 public class MenuPengelola {
 
     public static void pasang(JFrame asal, String nama) {
+        pasang(asal, nama, -1);
+    }
+
+    public static void pasang(JFrame asal, String nama, int idUserAdmin) {
         JMenu menu = new JMenu("Menu");
-        // Form baru cukup ditambah satu baris di sini
-        tambah(menu, asal, "Pembayaran", n -> new PembayaranForm(n), nama);
-        tambah(menu, asal, "Data Kamar", n -> new FormKamar(n), nama);
-        tambah(menu, asal, "Data Penghuni", n -> new FormDataPenghuni(n), nama);
-        tambah(menu, asal, "Rincian Pembayaran", n -> new RincianPembayaranForm(n), nama);
-        tambah(menu, asal, "Pengaduan", n -> new PengaduanForm(n), nama);
+
+        tambah(menu, asal, "Pembayaran",
+                n -> new PembayaranForm(n), nama);
+
+        tambah(menu, asal, "Data Kamar",
+                n -> new FormKamar(n), nama);
+
+        tambah(menu, asal, "Data Penghuni",
+                n -> new FormDataPenghuni(n), nama);
+
+        tambah(menu, asal, "Rincian Pembayaran",
+                n -> new RincianPembayaranForm(n), nama);
+
+        // Khusus Pengaduan: membutuhkan nama dan ID admin
+        tambah(menu, asal, "Pengaduan",
+                n -> new PengaduanForm(n, idUserAdmin), nama);
 
         JMenuBar bar = new JMenuBar();
         bar.add(menu);
@@ -27,12 +40,15 @@ public class MenuPengelola {
 
     private static void tambah(JMenu menu, JFrame asal, String judul,
             Function<String, JFrame> pembuat, String nama) {
+
         JMenuItem item = new JMenuItem(judul);
+
         item.addActionListener(e -> {
             JFrame tujuan = pembuat.apply(nama);
             tujuan.setVisible(true);
             asal.dispose();
         });
+
         menu.add(item);
     }
 }

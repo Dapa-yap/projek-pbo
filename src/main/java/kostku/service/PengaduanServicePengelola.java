@@ -1,45 +1,43 @@
+
 package kostku.service;
 
 import java.util.List;
-import kostku.model.PengaduanPengelola;
-import kostku.model.StatusPengaduan;
-import kostku.repository.PengaduanReader;
+import kostku.model.Pengaduan;
 import kostku.repository.PengaduanRepositoryPengelola;
-import kostku.repository.PengaduanWriter;
 import kostku.util.Format;
 
-/** ISP: baca dan tulis dipegang lewat interface terpisah (Reader / Writer). */
 public class PengaduanServicePengelola {
-    private final PengaduanReader reader;
-    private final PengaduanWriter writer;
+
+    private final PengaduanRepositoryPengelola repo;
 
     public PengaduanServicePengelola() {
-        PengaduanRepositoryPengelola repo = new PengaduanRepositoryPengelola();
-        this.reader = repo;
-        this.writer = repo;
+        this.repo = new PengaduanRepositoryPengelola();
     }
 
-    /** filter null = semua status */
-    public List<PengaduanPengelola> ambilPengaduan(StatusPengaduan filter) throws Exception {
-        return reader.findAll(filter == null ? null : filter.getLabel());
+    // Mengambil semua pengaduan atau berdasarkan status
+    public List<Pengaduan> ambilPengaduan(String statusFilter)
+            throws Exception {
+        return repo.ambilSemua(statusFilter);
     }
 
-    public void ubahStatus(int id, StatusPengaduan statusBaru) throws Exception {
-        writer.updateStatus(id, statusBaru.getLabel());
+    // Mengubah status sekaligus memberikan tanggapan
+    public void ubahStatus(
+            int id,
+            String statusBaru,
+            String tanggapan,
+            int idUserAdmin
+    ) throws Exception {
+        repo.updateStatus(id, statusBaru, tanggapan, idUserAdmin);
     }
 
-    public String labelFoto(int jumlah) {
-        return jumlah <= 0 ? "Tanpa foto" : jumlah + " foto";
+    public String formatTanggal(Pengaduan p) {
+        return Format.tanggal(p.getTanggal());
     }
 
-    public String formatTanggal(PengaduanPengelola p) {
-        return Format.tanggal(p.getTanggalDiajukan());
-    }
-
-    /** Jumlah pengaduan yang belum Selesai. */
-    public long hitungBelumSelesai(List<PengaduanPengelola> daftar) {
+    // Menghitung pengaduan yang belum selesai
+    public long hitungBelumSelesai(List<Pengaduan> daftar) {
         return daftar.stream()
-                .filter(p -> StatusPengaduan.dari(p.getStatus()) != StatusPengaduan.SELESAI)
+                .filter(p -> !"Selesai".equalsIgnoreCase(p.getStatus()))
                 .count();
     }
 }

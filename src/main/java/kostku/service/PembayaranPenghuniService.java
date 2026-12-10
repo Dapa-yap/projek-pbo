@@ -15,8 +15,8 @@ public class PembayaranPenghuniService {
         this.writer = writer;
     }
 
-    public List<Pembayaran> ambilTagihan(String namaPenghuni, String statusFilter) throws Exception {
-        return reader.findByPenghuni(namaPenghuni, statusFilter);
+    public List<Pembayaran> ambilTagihan(int idUser, String statusFilter) throws Exception {
+        return reader.findByUserId(idUser, statusFilter);
     }
 
     // Aturan bisnis: hanya Belum Dibayar / Terlambat yang boleh diajukan
@@ -25,8 +25,8 @@ public class PembayaranPenghuniService {
     }
 
     // true = berhasil, false = tagihan tidak bisa diajukan
-    public boolean ajukan(int idBayar, String namaPenghuni) throws Exception {
-        return writer.ajukan(idBayar, namaPenghuni) > 0;
+    public boolean ajukan(int idBayar, int idUser) throws Exception {
+        return writer.ajukan(idBayar, idUser) > 0;
     }
 
     public String formatRupiah(int angka) {

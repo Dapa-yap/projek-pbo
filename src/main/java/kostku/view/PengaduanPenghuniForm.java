@@ -7,11 +7,15 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
-/** Form pengaduan untuk penghuni KostKu. */
+/**
+ * Form pengaduan untuk penghuni KostKu.
+ */
 public class PengaduanPenghuniForm extends javax.swing.JFrame {
+
     private final PengaduanRepository repository = new PengaduanRepository();
     private final PengaduanService service = new PengaduanService(repository);
     private final String namaPenghuni;
+    private final int idUser;
     private JTextField txtJudul;
     private JComboBox<String> cmbKategori;
     private JTextArea txtDeskripsi;
@@ -19,7 +23,12 @@ public class PengaduanPenghuniForm extends javax.swing.JFrame {
     private DefaultTableModel modelTabel;
 
     public PengaduanPenghuniForm(String nama) {
+        this(0, nama);
+    }
+
+    public PengaduanPenghuniForm(int idUser, String nama) {
         initComponents();
+        this.idUser = idUser;
         this.namaPenghuni = nama == null ? "" : nama;
         setTitle("KostKu - Pengaduan Penghuni");
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -51,11 +60,13 @@ public class PengaduanPenghuniForm extends javax.swing.JFrame {
             b.setMaximumSize(new Dimension(150, 30));
         }
         btnPembayaranMenu.addActionListener(e -> {
-            dispose(); new PembayaranPenghuniForm(namaPenghuni).setVisible(true);
+            dispose();
+            new PembayaranPenghuniForm(idUser, namaPenghuni).setVisible(true);
         });
         btnPengaduanMenu.setEnabled(false);
         btnKeluarMenu.addActionListener(e -> {
-            dispose(); new LoginForm().setVisible(true);
+            dispose();
+            new LoginForm().setVisible(true);
         });
         sidebar.add(logo);
         sidebar.add(btnPembayaranMenu);
@@ -78,7 +89,9 @@ public class PengaduanPenghuniForm extends javax.swing.JFrame {
         title.setFont(new Font("Segoe UI", Font.BOLD, 20));
         JLabel sub = new JLabel("Kirim pengaduan dan lihat riwayat pengaduan Anda");
         sub.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        heading.add(title); heading.add(Box.createVerticalStrut(12)); heading.add(sub);
+        heading.add(title);
+        heading.add(Box.createVerticalStrut(12));
+        heading.add(sub);
 
         JPanel center = new JPanel();
         center.setBackground(Color.WHITE);
@@ -86,40 +99,64 @@ public class PengaduanPenghuniForm extends javax.swing.JFrame {
         center.setLayout(new BoxLayout(center, BoxLayout.Y_AXIS));
         JLabel formTitle = new JLabel("Form Pengaduan");
         formTitle.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        center.add(formTitle); center.add(Box.createVerticalStrut(14));
+        center.add(formTitle);
+        center.add(Box.createVerticalStrut(14));
 
         JPanel fields = new JPanel(new GridBagLayout());
         fields.setOpaque(false);
         GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(5, 4, 5, 10); g.anchor = GridBagConstraints.WEST;
+        g.insets = new Insets(5, 4, 5, 10);
+        g.anchor = GridBagConstraints.WEST;
         g.fill = GridBagConstraints.HORIZONTAL;
-        cmbKategori = new JComboBox<>(new String[]{"Fasilitas", "Kebersihan", "Keamanan", "Pembayaran", "Lainnya"});
+        cmbKategori = new JComboBox<>(new String[]{
+            "Fasilitas Kamar",
+            "Kebersihan",
+            "Keamanan",
+            "Pembayaran",
+            "Pelayanan Pengelola",
+            "Lainnya"
+        });
         txtJudul = new JTextField(28);
-        txtDeskripsi = new JTextArea(4, 28); txtDeskripsi.setLineWrap(true); txtDeskripsi.setWrapStyleWord(true);
+        txtDeskripsi = new JTextArea(4, 28);
+        txtDeskripsi.setLineWrap(true);
+        txtDeskripsi.setWrapStyleWord(true);
         tambahBaris(fields, g, 0, "Kategori", cmbKategori);
         tambahBaris(fields, g, 1, "Judul", txtJudul);
         tambahBaris(fields, g, 2, "Deskripsi", new JScrollPane(txtDeskripsi));
         center.add(fields);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4)); actions.setOpaque(false);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        actions.setOpaque(false);
         JButton btnKirim = new JButton("Kirim Pengaduan");
         JButton btnReset = new JButton("Reset");
         JButton btnRefresh = new JButton("Muat Ulang");
-        actions.add(btnKirim); actions.add(btnReset); actions.add(btnRefresh);
+        actions.add(btnKirim);
+        actions.add(btnReset);
+        actions.add(btnRefresh);
         center.add(actions);
         center.add(Box.createVerticalStrut(12));
-        JLabel riwayat = new JLabel("Riwayat Pengaduan"); riwayat.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        center.add(riwayat); center.add(Box.createVerticalStrut(8));
+        JLabel riwayat = new JLabel("Riwayat Pengaduan");
+        riwayat.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        center.add(riwayat);
+        center.add(Box.createVerticalStrut(8));
         modelTabel = new DefaultTableModel(new String[]{"Tanggal", "Kategori", "Judul", "Status", "Tanggapan"}, 0) {
-            @Override public boolean isCellEditable(int row, int col) { return false; }
+            @Override
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
         };
-        tblPengaduan = new JTable(modelTabel); tblPengaduan.setRowHeight(25);
+        tblPengaduan = new JTable(modelTabel);
+        tblPengaduan.setRowHeight(25);
         JScrollPane scroll = new JScrollPane(tblPengaduan);
         scroll.setPreferredSize(new Dimension(700, 190));
         center.add(scroll);
 
         btnKirim.addActionListener(e -> kirimPengaduan());
-        btnReset.addActionListener(e -> { txtJudul.setText(""); txtDeskripsi.setText(""); cmbKategori.setSelectedIndex(0); });
+        btnReset.addActionListener(e -> {
+            txtJudul.setText("");
+            txtDeskripsi.setText("");
+            cmbKategori.setSelectedIndex(0);
+        });
         btnRefresh.addActionListener(e -> muatRiwayat());
         main.add(heading, BorderLayout.NORTH);
         main.add(center, BorderLayout.CENTER);
@@ -129,15 +166,22 @@ public class PengaduanPenghuniForm extends javax.swing.JFrame {
     }
 
     private void tambahBaris(JPanel panel, GridBagConstraints g, int row, String label, Component input) {
-        g.gridx = 0; g.gridy = row; g.weightx = 0; panel.add(new JLabel(label), g);
-        g.gridx = 1; g.weightx = 1; panel.add(input, g);
+        g.gridx = 0;
+        g.gridy = row;
+        g.weightx = 0;
+        panel.add(new JLabel(label), g);
+        g.gridx = 1;
+        g.weightx = 1;
+        panel.add(input, g);
     }
 
     private void kirimPengaduan() {
         try {
-            service.kirim(namaPenghuni, (String) cmbKategori.getSelectedItem(), txtJudul.getText(), txtDeskripsi.getText());
+            service.kirim(idUser, (String) cmbKategori.getSelectedItem(), txtJudul.getText(), txtDeskripsi.getText());
             JOptionPane.showMessageDialog(this, "Pengaduan berhasil dikirim.");
-            txtJudul.setText(""); txtDeskripsi.setText(""); cmbKategori.setSelectedIndex(0);
+            txtJudul.setText("");
+            txtDeskripsi.setText("");
+            cmbKategori.setSelectedIndex(0);
             muatRiwayat();
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Gagal mengirim pengaduan: " + ex.getMessage(), "Pengaduan", JOptionPane.ERROR_MESSAGE);
@@ -145,10 +189,12 @@ public class PengaduanPenghuniForm extends javax.swing.JFrame {
     }
 
     private void muatRiwayat() {
-        if (modelTabel == null) return;
+        if (modelTabel == null) {
+            return;
+        }
         modelTabel.setRowCount(0);
         try {
-            for (Pengaduan p : service.riwayat(namaPenghuni)) {
+            for (Pengaduan p : service.riwayat(idUser)) {
                 modelTabel.addRow(new Object[]{p.getTanggal(), p.getKategori(), p.getJudul(), p.getStatus(), p.getTanggapan()});
             }
         } catch (Exception ex) {
@@ -440,17 +486,35 @@ public class PengaduanPenghuniForm extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-
     // Handler bawaan dari pasangan form NetBeans yang dipertahankan agar Design tetap dapat dibuka.
-    private void btnLunasActionPerformed(java.awt.event.ActionEvent evt) { }
-    private void btnTerimaActionPerformed(java.awt.event.ActionEvent evt) { }
-    private void btnSemuaActionPerformed(java.awt.event.ActionEvent evt) { }
-    private void btnMenungguActionPerformed(java.awt.event.ActionEvent evt) { }
-    private void btnBelumActionPerformed(java.awt.event.ActionEvent evt) { }
-    private void btnTerlambatActionPerformed(java.awt.event.ActionEvent evt) { }
-    private void btnTolakActionPerformed(java.awt.event.ActionEvent evt) { }
-    private void btnKeluarActionPerformed(java.awt.event.ActionEvent evt) { dispose(); new LoginForm().setVisible(true); }
-    private void btnSurveyActionPerformed(java.awt.event.ActionEvent evt) { }
+    private void btnLunasActionPerformed(java.awt.event.ActionEvent evt) {
+    }
+
+    private void btnTerimaActionPerformed(java.awt.event.ActionEvent evt) {
+    }
+
+    private void btnSemuaActionPerformed(java.awt.event.ActionEvent evt) {
+    }
+
+    private void btnMenungguActionPerformed(java.awt.event.ActionEvent evt) {
+    }
+
+    private void btnBelumActionPerformed(java.awt.event.ActionEvent evt) {
+    }
+
+    private void btnTerlambatActionPerformed(java.awt.event.ActionEvent evt) {
+    }
+
+    private void btnTolakActionPerformed(java.awt.event.ActionEvent evt) {
+    }
+
+    private void btnKeluarActionPerformed(java.awt.event.ActionEvent evt) {
+        dispose();
+        new LoginForm().setVisible(true);
+    }
+
+    private void btnSurveyActionPerformed(java.awt.event.ActionEvent evt) {
+    }
 
     public static void main(String[] args) {
         java.awt.EventQueue.invokeLater(() -> new PengaduanPenghuniForm("Budi Santoso").setVisible(true));

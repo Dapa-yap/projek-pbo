@@ -7,33 +7,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PengaduanRepository {
-    public String ambilKamarPenghuni(String nama) throws SQLException {
-        String sql = "SELECT nomor_kamar FROM penghuni WHERE nama = ? LIMIT 1";
+    public void tambah(int idUser, String kategori, String judul, String deskripsi) throws SQLException {
+        String sql = "INSERT INTO pengaduan (id_penghuni, id_kamar, nama_penghuni, nomor_kamar, "
+                + "kategori, judul, deskripsi, tanggal_pengaduan, status) "
+                + "SELECT h.id, h.id_kamar, h.nama, h.nomor_kamar, ?, ?, ?, CURDATE(), 'Menunggu' "
+                + "FROM penghuni h WHERE h.id_user=? LIMIT 1";
         try (PreparedStatement ps = Koneksi.getConnection().prepareStatement(sql)) {
-            ps.setString(1, nama);
-            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? rs.getString("nomor_kamar") : null; }
+            ps.setString(1, kategori); ps.setString(2, judul); ps.setString(3, deskripsi); ps.setInt(4, idUser);
+            if (ps.executeUpdate() == 0) throw new SQLException("Akun ini belum terhubung dengan data penghuni.");
         }
     }
 
-    public void tambah(String nama, String kategori, String judul, String deskripsi) throws SQLException {
-        String kamar = ambilKamarPenghuni(nama);
-        if (kamar == null) throw new SQLException("Data penghuni tidak ditemukan. Pastikan nama akun sama dengan data penghuni.");
-        String sql = "INSERT INTO pengaduan (nama_penghuni, nomor_kamar, kategori, judul, deskripsi, tanggal_pengaduan, status) VALUES (?, ?, ?, ?, ?, CURDATE(), 'Menunggu')";
-        try (PreparedStatement ps = Koneksi.getConnection().prepareStatement(sql)) {
-            ps.setString(1, nama); ps.setString(2, kamar); ps.setString(3, kategori);
-            ps.setString(4, judul); ps.setString(5, deskripsi); ps.executeUpdate();
-        }
-    }
-
-    public List<Pengaduan> ambilMilikPenghuni(String nama) throws SQLException {
-        String sql = "SELECT id_pengaduan,nama_penghuni,nomor_kamar,kategori,judul,deskripsi,tanggal_pengaduan,status,tanggapan FROM pengaduan WHERE nama_penghuni=? ORDER BY tanggal_pengaduan DESC,id_pengaduan DESC";
+    public List<Pengaduan> ambilMilikPenghuni(int idUser) throws SQLException {
+        String sql = "SELECT a.id_pengaduan, h.nama AS nama_penghuni, k.kode AS nomor_kamar, "
+                + "a.kategori, a.judul, a.deskripsi, a.tanggal_pengaduan, a.status, a.tanggapan "
+                + "FROM pengaduan a JOIN penghuni h ON h.id=a.id_penghuni "
+                + "JOIN kamar k ON k.id_kamar=a.id_kamar WHERE h.id_user=? "
+                + "ORDER BY a.tanggal_pengaduan DESC, a.id_pengaduan DESC";
         List<Pengaduan> data = new ArrayList<>();
         try (PreparedStatement ps = Koneksi.getConnection().prepareStatement(sql)) {
-            ps.setString(1, nama);
+            ps.setInt(1, idUser);
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) data.add(new Pengaduan(rs.getInt("id_pengaduan"), rs.getString("nama_penghuni"),
-                    rs.getString("nomor_kamar"), rs.getString("kategori"), rs.getString("judul"),
-                    rs.getString("deskripsi"), rs.getDate("tanggal_pengaduan"), rs.getString("status"), rs.getString("tanggapan")));
+                while (rs.next()) data.add(new Pengaduan(rs.getInt("id_pengaduan"),
+                        rs.getString("nama_penghuni"), rs.getString("nomor_kamar"), rs.getString("kategori"),
+                        rs.getString("judul"), rs.getString("deskripsi"), rs.getDate("tanggal_pengaduan"),
+                        rs.getString("status"), rs.getString("tanggapan")));
             }
         }
         return data;

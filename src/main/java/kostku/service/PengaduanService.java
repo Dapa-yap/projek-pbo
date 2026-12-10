@@ -8,13 +8,13 @@ public class PengaduanService {
     private final PengaduanRepository repository;
     public PengaduanService(PengaduanRepository repository) { this.repository = repository; }
 
-    public void kirim(String nama, String kategori, String judul, String deskripsi) throws Exception {
-        if (nama == null || nama.isBlank()) throw new IllegalArgumentException("Nama penghuni tidak valid.");
+    public void kirim(int idUser, String kategori, String judul, String deskripsi) throws Exception {
+        if (idUser <= 0) throw new IllegalArgumentException("Identitas akun tidak valid. Silakan login ulang.");
         if (kategori == null || kategori.isBlank()) throw new IllegalArgumentException("Pilih kategori pengaduan.");
         if (judul == null || judul.isBlank()) throw new IllegalArgumentException("Judul pengaduan wajib diisi.");
         if (deskripsi == null || deskripsi.isBlank()) throw new IllegalArgumentException("Deskripsi pengaduan wajib diisi.");
         if (judul.trim().length() > 120) throw new IllegalArgumentException("Judul maksimal 120 karakter.");
-        repository.tambah(nama.trim(), kategori, judul.trim(), deskripsi.trim());
+        repository.tambah(idUser, kategori, judul.trim(), deskripsi.trim());
     }
-    public List<Pengaduan> riwayat(String nama) throws Exception { return repository.ambilMilikPenghuni(nama); }
+    public List<Pengaduan> riwayat(int idUser) throws Exception { return repository.ambilMilikPenghuni(idUser); }
 }
