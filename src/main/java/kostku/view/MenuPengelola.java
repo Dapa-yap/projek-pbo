@@ -5,6 +5,7 @@ import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import java.util.function.Function;
+import javax.swing.JOptionPane;
 
 public class MenuPengelola {
 
@@ -33,6 +34,20 @@ public class MenuPengelola {
 
         JMenuBar bar = new JMenuBar();
         bar.add(menu);
+        // Logout: konfirmasi dulu, lalu kembali ke halaman login
+JMenu menuAkun = new JMenu("Akun");
+JMenuItem itemLogout = new JMenuItem("Logout");
+itemLogout.addActionListener(e -> {
+    int pilih = JOptionPane.showConfirmDialog(asal,
+            "Yakin ingin logout?", "Konfirmasi Logout",
+            JOptionPane.YES_NO_OPTION);
+    if (pilih == JOptionPane.YES_OPTION) {
+        asal.dispose();
+        new LoginForm().setVisible(true);
+    }
+});
+menuAkun.add(itemLogout);
+bar.add(menuAkun);
         asal.setJMenuBar(bar);
         asal.pack();
         asal.setLocationRelativeTo(null);
