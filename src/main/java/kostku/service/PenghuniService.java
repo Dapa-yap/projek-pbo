@@ -1,3 +1,11 @@
+
+
+
+// Mengatur proses bisnis Data Penghuni.
+// Menangani penyimpanan, pencarian, penghapusan,
+// dan pengambilan data kamar yang tersedia.
+
+
 package kostku.service;
 
 import java.time.LocalDate;

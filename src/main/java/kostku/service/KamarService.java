@@ -1,3 +1,12 @@
+
+
+
+// Mengatur proses bisnis Data Kamar.
+// Mengambil data, mencari kamar, mengubah status,
+// dan menghitung jumlah kamar berdasarkan status.
+// Menggunakan interface KamarRepository.
+
+
 package kostku.service;
 
 import java.util.List;
@@ -21,9 +30,16 @@ public class KamarService {
     }
 
     public boolean ubahStatus(Kamar kamar, StatusKamar status) throws Exception {
-        kamar.setStatus(status.name().toLowerCase());
-        return repo.ubahKamar(kamar);
-    }
+    String statusDatabase = switch (status) {
+        case KOSONG -> "Kosong";
+        case TERISI -> "Terisi";
+        case BOOKING -> "Booking";
+        case DIPERBAIKI -> "Diperbaiki";
+    };
+
+    kamar.setStatus(statusDatabase);
+    return repo.ubahKamar(kamar);
+}
 
     public long hitung(List<Kamar> daftar, StatusKamar status) {
         return daftar.stream().filter(k -> StatusKamar.dari(k.getStatus()) == status).count();

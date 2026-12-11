@@ -1,3 +1,11 @@
+
+
+
+// Interface sebagai kontrak pengelolaan data kamar.
+// Mendefinisikan metode mengambil semua kamar,
+// mencari kamar berdasarkan nomor, dan mengubah kamar.
+// Mendukung OCP.
+
 package kostku.repository;
 
 import java.util.List;

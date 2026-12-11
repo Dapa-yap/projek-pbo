@@ -1,3 +1,8 @@
+
+// Interface khusus untuk membaca dan mencari data penghuni.
+// Memisahkan fungsi pembacaan data dari fungsi penulisan data.
+// Menerapkan ISP (Interface Segregation Principle).
+
 package kostku.repository;
 
 import java.util.List;

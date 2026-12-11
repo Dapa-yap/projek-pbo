@@ -3,16 +3,22 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 
+
+// Mengatur jenis status kamar, yaitu Kosong,
+// Terisi, Booking, dan Diperbaiki.
+// Menentukan warna sesuai status kamar.
+
+
 package kostku.model;
 
 import java.awt.Color;
 
 public enum StatusKamar {
 
-    KOSONG(Color.GREEN),
-    TERISI(Color.RED),
+    KOSONG(Color.GRAY),
+    TERISI(Color.GREEN),
     BOOKING(Color.YELLOW),
-    DIPERBAIKI(Color.GRAY);
+    DIPERBAIKI(Color.ORANGE);
 
     private final Color warna;
 

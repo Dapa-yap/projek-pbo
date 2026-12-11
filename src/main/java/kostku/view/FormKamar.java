@@ -2,11 +2,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
+// Mengatur tampilan halaman Data Kamar.
+// Menampilkan denah kamar, warna status kamar,
+// statistik kamar, dan detail kamar ketika tombol diklik.
+// Menerapkan SRP karena bertanggung jawab pada tampilan.
+
 package kostku.view;
-import java.awt.GridLayout;
 import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
 import java.util.List;
 import kostku.model.Kamar;
 import kostku.repository.KamarDAO;
@@ -35,42 +37,29 @@ public FormKamar(String nama) {
     
 private final KamarService service = new KamarService(new KamarDAO());
 
+
 private void tampilkanDetailKamar(String nomorKamar) {
     try {
         Kamar kamar = service.cari(nomorKamar);
+
         if (kamar == null) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Data kamar tidak ditemukan!");
+            javax.swing.JOptionPane.showMessageDialog(
+                this, "Data kamar tidak ditemukan!"
+            );
             return;
         }
 
-        javax.swing.JComboBox<StatusKamar> comboStatus =
-                new javax.swing.JComboBox<>(StatusKamar.values());
-        comboStatus.setSelectedItem(StatusKamar.dari(kamar.getStatus()));
+        DetailKamarDialog dialog = new DetailKamarDialog(kamar, service, this);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
 
-        Object[] isiDialog = {
-            "Nomor Kamar: " + kamar.getNomorKamar(),
-            "Tipe: " + kamar.getTipe(),
-            "Ukuran: " + kamar.getUkuran(),
-            "Harga: Rp " + kamar.getHarga(),
-            "Status:",
-            comboStatus
-        };
-
-        int pilihan = javax.swing.JOptionPane.showConfirmDialog(this, isiDialog,
-                "Detail dan Ubah Status Kamar", javax.swing.JOptionPane.OK_CANCEL_OPTION);
-        if (pilihan != javax.swing.JOptionPane.OK_OPTION) return;
-
-        if (service.ubahStatus(kamar, (StatusKamar) comboStatus.getSelectedItem())) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Status kamar berhasil diperbarui!");
-            tampilkanStatusKamar();
-            tampilkanStatistikKamar();
-        } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "Gagal memperbarui status kamar!");
-        }
     } catch (Exception e) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Error: " + e.getMessage()
+        );
     }
 }
+
 
 private List<Kamar> ambilKamar() {
     try {
@@ -120,15 +109,24 @@ private void tampilkanStatusKamar() {
     
     
 
+
 private void tampilkanStatistikKamar() {
 
     List<Kamar> daftarKamar = ambilKamar();
 
-    jLabel1.setText("Total Kamar: " + daftarKamar.size());
-    jLabel2.setText("Kamar Kosong: " + service.hitung(daftarKamar, StatusKamar.KOSONG));
-    jLabel3.setText("Sedang Booking: " + service.hitung(daftarKamar, StatusKamar.BOOKING));
-    jLabel4.setText("Sedang Diperbaiki: " + service.hitung(daftarKamar, StatusKamar.DIPERBAIKI));
+    long total = daftarKamar.size();
+    long terisi = service.hitung(daftarKamar, StatusKamar.TERISI);
+    long kosong = service.hitung(daftarKamar, StatusKamar.KOSONG);
+    long booking = service.hitung(daftarKamar, StatusKamar.BOOKING);
+    long diperbaiki = service.hitung(daftarKamar, StatusKamar.DIPERBAIKI);
+
+    lblTotalKamar.setText("Total Kamar: " + total);
+    jLabel1.setText("Kamar Terisi: " + terisi);
+    jLabel2.setText("Kamar Kosong: " + kosong);
+    jLabel3.setText("Sedang Booking: " + booking);
+    jLabel4.setText("Sedang Diperbaiki: " + diperbaiki);
 }
+
 
 private String normalisasiNomor(String nomor) {
     nomor = nomor.toUpperCase().replace("-", "");
@@ -136,6 +134,13 @@ private String normalisasiNomor(String nomor) {
     return nomor.charAt(0)
             + Integer.toString(Integer.parseInt(nomor.substring(1)));
 }
+
+
+public void refreshDataKamar() {
+    tampilkanStatusKamar();
+    tampilkanStatistikKamar();
+}
+
 
     /**
      * Creates new form FormKamar
@@ -185,6 +190,15 @@ private String normalisasiNomor(String nomor) {
         lblDenah = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
+        jPanel3 = new javax.swing.JPanel();
+        jPanel9 = new javax.swing.JPanel();
+        jPanel10 = new javax.swing.JPanel();
+        jPanel11 = new javax.swing.JPanel();
+        jPanel12 = new javax.swing.JPanel();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        jLabel9 = new javax.swing.JLabel();
+        jLabel10 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -217,8 +231,8 @@ private String normalisasiNomor(String nomor) {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        jLabel1.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
-        jLabel1.setText("TOTAL KAMAR");
+        jLabel1.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        jLabel1.setText("Terisi");
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -226,15 +240,15 @@ private String normalisasiNomor(String nomor) {
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel1)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
                 .addComponent(jLabel1)
-                .addContainerGap())
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         jLabel3.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
@@ -283,37 +297,37 @@ private String normalisasiNomor(String nomor) {
         panelSemuaKamar.setBackground(new java.awt.Color(204, 204, 204));
         panelSemuaKamar.setPreferredSize(new java.awt.Dimension(700, 450));
 
-        jButton4.setText("A1");
+        jButton4.setText("A-01");
         jButton4.addActionListener(this::jButton4ActionPerformed);
 
-        jButton5.setText("A2");
+        jButton5.setText("A-02");
         jButton5.addActionListener(this::jButton5ActionPerformed);
 
-        jButton6.setText("A3");
+        jButton6.setText("A-03");
         jButton6.addActionListener(this::jButton6ActionPerformed);
 
-        jButton7.setText("A4");
+        jButton7.setText("A-04");
         jButton7.addActionListener(this::jButton7ActionPerformed);
 
-        jButton8.setText("A5");
+        jButton8.setText("A-05");
         jButton8.addActionListener(this::jButton8ActionPerformed);
 
-        jButton9.setText("A6");
+        jButton9.setText("A-06");
         jButton9.addActionListener(this::jButton9ActionPerformed);
 
-        jButton10.setText("A7");
+        jButton10.setText("A-07");
         jButton10.addActionListener(this::jButton10ActionPerformed);
 
-        jButton11.setText("A8");
+        jButton11.setText("A-08");
         jButton11.addActionListener(this::jButton11ActionPerformed);
 
-        jButton12.setText("A9");
+        jButton12.setText("A-09");
         jButton12.addActionListener(this::jButton12ActionPerformed);
 
-        jButton13.setText("A10");
+        jButton13.setText("A-10");
         jButton13.addActionListener(this::jButton13ActionPerformed);
 
-        jButton14.setText("A11");
+        jButton14.setText("A-11");
         jButton14.addActionListener(this::jButton14ActionPerformed);
 
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
@@ -372,25 +386,25 @@ private String normalisasiNomor(String nomor) {
 
         jLabel6.setText("LANTAI 3");
 
-        jButton15.setText("B1");
+        jButton15.setText("B-01");
         jButton15.addActionListener(this::jButton15ActionPerformed);
 
-        jButton16.setText("B2");
+        jButton16.setText("B-02");
         jButton16.addActionListener(this::jButton16ActionPerformed);
 
-        jButton17.setText("B3");
+        jButton17.setText("B-03");
         jButton17.addActionListener(this::jButton17ActionPerformed);
 
-        jButton18.setText("B4");
+        jButton18.setText("B-04");
         jButton18.addActionListener(this::jButton18ActionPerformed);
 
-        jButton19.setText("B5");
+        jButton19.setText("B-05");
         jButton19.addActionListener(this::jButton19ActionPerformed);
 
-        jButton20.setText("B6");
+        jButton20.setText("B-06");
         jButton20.addActionListener(this::jButton20ActionPerformed);
 
-        jButton21.setText("B7");
+        jButton21.setText("B-07");
         jButton21.addActionListener(this::jButton21ActionPerformed);
 
         javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
@@ -506,6 +520,77 @@ private String normalisasiNomor(String nomor) {
                 .addContainerGap())
         );
 
+        jPanel3.setBackground(new java.awt.Color(153, 153, 153));
+
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 16, Short.MAX_VALUE)
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+
+        jPanel9.setBackground(new java.awt.Color(102, 255, 102));
+
+        javax.swing.GroupLayout jPanel9Layout = new javax.swing.GroupLayout(jPanel9);
+        jPanel9.setLayout(jPanel9Layout);
+        jPanel9Layout.setHorizontalGroup(
+            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 16, Short.MAX_VALUE)
+        );
+        jPanel9Layout.setVerticalGroup(
+            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+
+        javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
+        jPanel10.setLayout(jPanel10Layout);
+        jPanel10Layout.setHorizontalGroup(
+            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 16, Short.MAX_VALUE)
+        );
+        jPanel10Layout.setVerticalGroup(
+            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 13, Short.MAX_VALUE)
+        );
+
+        jPanel11.setBackground(new java.awt.Color(255, 255, 102));
+
+        javax.swing.GroupLayout jPanel11Layout = new javax.swing.GroupLayout(jPanel11);
+        jPanel11.setLayout(jPanel11Layout);
+        jPanel11Layout.setHorizontalGroup(
+            jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 15, Short.MAX_VALUE)
+        );
+        jPanel11Layout.setVerticalGroup(
+            jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+
+        jPanel12.setBackground(new java.awt.Color(255, 204, 0));
+
+        javax.swing.GroupLayout jPanel12Layout = new javax.swing.GroupLayout(jPanel12);
+        jPanel12.setLayout(jPanel12Layout);
+        jPanel12Layout.setHorizontalGroup(
+            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 16, Short.MAX_VALUE)
+        );
+        jPanel12Layout.setVerticalGroup(
+            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+
+        jLabel7.setText("Kosong");
+
+        jLabel8.setText("Terisi");
+
+        jLabel9.setText("Booking");
+
+        jLabel10.setText("Diperbaiki");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -515,106 +600,144 @@ private String normalisasiNomor(String nomor) {
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(6, 6, 6)
-                        .addComponent(panelDenah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
                         .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(26, 26, 26)
                         .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(20, Short.MAX_VALUE))
+                        .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(panelDenah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(6, 6, 6)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(jLabel7)
+                                        .addGap(31, 31, 31)
+                                        .addComponent(jPanel9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(jLabel8)
+                                        .addGap(37, 37, 37)
+                                        .addComponent(jPanel11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(jLabel9)
+                                        .addGap(35, 35, 35)
+                                        .addComponent(jPanel12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(jLabel10))
+                                    .addComponent(jPanel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))))
+                .addContainerGap(25, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                        .addComponent(jPanel6, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jPanel5, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jPanel4, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                    .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(panelDenah, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(jPanel6, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jPanel5, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jPanel4, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(panelDenah, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel7, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jPanel9, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel8, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jPanel3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jPanel11, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jPanel12, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(0, 0, Short.MAX_VALUE)
+                                .addComponent(jLabel10))))
+                    .addComponent(jLabel9))
+                .addGap(41, 41, 41)
+                .addComponent(jPanel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-    tampilkanDetailKamar("A1");// TODO add your handling code here:
+    tampilkanDetailKamar("A-01");// TODO add your handling code here:
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-       tampilkanDetailKamar("A2"); // TODO add your handling code here:
+       tampilkanDetailKamar("A-02"); // TODO add your handling code here:
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton15ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton15ActionPerformed
-       tampilkanDetailKamar("B1");        // TODO add your handling code here:
+       tampilkanDetailKamar("B-01");        // TODO add your handling code here:
     }//GEN-LAST:event_jButton15ActionPerformed
 
     private void jButton16ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton16ActionPerformed
-       tampilkanDetailKamar("B2");        // TODO add your handling code here:
+       tampilkanDetailKamar("B-02");        // TODO add your handling code here:
     }//GEN-LAST:event_jButton16ActionPerformed
 
     private void jButton17ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton17ActionPerformed
-          tampilkanDetailKamar("B3"); // TODO add your handling code here:
+          tampilkanDetailKamar("B-03"); // TODO add your handling code here:
     }//GEN-LAST:event_jButton17ActionPerformed
 
     private void jButton18ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton18ActionPerformed
-           tampilkanDetailKamar("B4");// TODO add your handling code here:
+           tampilkanDetailKamar("B-04");// TODO add your handling code here:
     }//GEN-LAST:event_jButton18ActionPerformed
 
     private void jButton19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton19ActionPerformed
-          tampilkanDetailKamar("B5"); // TODO add your handling code here:
+          tampilkanDetailKamar("B-05"); // TODO add your handling code here:
     }//GEN-LAST:event_jButton19ActionPerformed
 
     private void jButton20ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton20ActionPerformed
-          tampilkanDetailKamar("B6"); // TODO add your handling code here:
+          tampilkanDetailKamar("B-06"); // TODO add your handling code here:
     }//GEN-LAST:event_jButton20ActionPerformed
 
     private void jButton21ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton21ActionPerformed
-          tampilkanDetailKamar("B7"); // TODO add your handling code here:
+          tampilkanDetailKamar("B-07"); // TODO add your handling code here:
     }//GEN-LAST:event_jButton21ActionPerformed
 
     private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
-   tampilkanDetailKamar("A4");        // TODO add your handling code here:
+   tampilkanDetailKamar("A-04");        // TODO add your handling code here:
     }//GEN-LAST:event_jButton7ActionPerformed
 
     private void jButton13ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton13ActionPerformed
-   tampilkanDetailKamar("A10");        // TODO add your handling code here:
+   tampilkanDetailKamar("A-10");        // TODO add your handling code here:
     }//GEN-LAST:event_jButton13ActionPerformed
 
     private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
-       tampilkanDetailKamar("A3"); // TODO add your handling code here:
+       tampilkanDetailKamar("A-03"); // TODO add your handling code here:
     }//GEN-LAST:event_jButton6ActionPerformed
 
     private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton8ActionPerformed
-    tampilkanDetailKamar("A5");        // TODO add your handling code here:
+    tampilkanDetailKamar("A-05");        // TODO add your handling code here:
     }//GEN-LAST:event_jButton8ActionPerformed
 
     private void jButton9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton9ActionPerformed
-    tampilkanDetailKamar("A6");        // TODO add your handling code here:
+    tampilkanDetailKamar("A-06");        // TODO add your handling code here:
     }//GEN-LAST:event_jButton9ActionPerformed
 
     private void jButton10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton10ActionPerformed
-    tampilkanDetailKamar("A7");        // TODO add your handling code here:
+    tampilkanDetailKamar("A-07");        // TODO add your handling code here:
     }//GEN-LAST:event_jButton10ActionPerformed
 
     private void jButton11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton11ActionPerformed
-        tampilkanDetailKamar("A8");        // TODO add your handling code here:
+        tampilkanDetailKamar("A-08");        // TODO add your handling code here:
     }//GEN-LAST:event_jButton11ActionPerformed
 
     private void jButton12ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton12ActionPerformed
-    tampilkanDetailKamar("A9");        // TODO add your handling code here:
+    tampilkanDetailKamar("A-09");        // TODO add your handling code here:
     }//GEN-LAST:event_jButton12ActionPerformed
 
     private void jButton14ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton14ActionPerformed
-    tampilkanDetailKamar("A11");        // TODO add your handling code here:
+    tampilkanDetailKamar("A-11");        // TODO add your handling code here:
     }//GEN-LAST:event_jButton14ActionPerformed
 
     /** 
@@ -662,18 +785,27 @@ private String normalisasiNomor(String nomor) {
     private javax.swing.JButton jButton8;
     private javax.swing.JButton jButton9;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel10;
+    private javax.swing.JPanel jPanel11;
+    private javax.swing.JPanel jPanel12;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
+    private javax.swing.JPanel jPanel9;
     private javax.swing.JLabel lblDenah;
     private javax.swing.JLabel lblJudul;
     private javax.swing.JLabel lblTotalKamar;

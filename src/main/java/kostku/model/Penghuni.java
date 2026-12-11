@@ -1,3 +1,9 @@
+
+
+// Model untuk menyimpan informasi penghuni,
+// seperti ID, nama, nomor kamar, tanggal masuk,
+// dan nomor HP.
+
 package kostku.model;
 
 import java.time.LocalDate;

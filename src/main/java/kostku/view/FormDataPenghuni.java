@@ -2,6 +2,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
+
+// Mengatur tampilan halaman Data Penghuni.
+// Menampilkan tabel penghuni, form input, pencarian,
+// pilihan kamar, serta proses tambah, edit, dan hapus data.
+
+
 package kostku.view;
 import java.awt.*;
 import javax.swing.*;
@@ -15,32 +21,103 @@ import kostku.service.PenghuniService;
  * @author Lenovo
  */
 public class FormDataPenghuni extends javax.swing.JFrame {
-    
+    // Service untuk menghubungkan form dengan proses bisnis
     private final PenghuniService service;
 
-    private final JTextField txtNama = new JTextField(18);
-    private final JComboBox<String> cmbKamar = new JComboBox<>();
-    private final JTextField txtTanggal = new JTextField(18);
-    private final JTextField txtHp = new JTextField(18);
-    private final JTextField txtCari = new JTextField(18);
-    private final JLabel lblTotal = new JLabel();
+    // Model tabel untuk menampilkan data penghuni
     private final DefaultTableModel model = new DefaultTableModel(
-            new String[]{"No", "Nama", "No Kamar", "Lantai & Tipe", "Tanggal Masuk", "No HP"}, 0) {
+        new String[]{
+            "Nama",
+            "No Kamar",
+            "Tanggal Masuk",
+            "No Hp",
+            "Aksi"
+        }, 0
+    ) {
+        // Mencegah pengguna mengedit isi tabel secara langsung
         @Override
-        public boolean isCellEditable(int r, int c) { return false; }
+        public boolean isCellEditable(int baris, int kolom) {
+            return false;
+        }
     };
-    private final JTable tabel = new JTable(model);
 
+    // Menyimpan daftar penghuni yang diperoleh dari database
     private java.util.List<Penghuni> data = new java.util.ArrayList<>();
-    private Penghuni terpilih; // null = mode tambah
 
-    public FormDataPenghuni() {
-        PenghuniRepository repo = new PenghuniRepository();
-        service = new PenghuniService(repo, repo, new KamarDAO());
-        susunTampilan();
-        muatTabel();
-        bersihkan();
-    }
+   
+    // Menyimpan penghuni yang sedang dipilih untuk diedit atau dihapus
+    private Penghuni terpilih;
+
+    // Constructor utama form Data Penghuni
+  // Constructor utama form Data Penghuni
+   
+public FormDataPenghuni() {
+    // Memanggil komponen yang dibuat melalui NetBeans Design
+    initComponents();
+
+    // Mengosongkan teks bawaan atau placeholder
+    txtNamaPenghuni.setText("");
+    txtNoHp.setText("");
+    txtCariPenghuni.setText("");
+    ftfTanggalMasuk.setText("");
+
+    // Mengosongkan pilihan kamar bawaan dari Design
+    cmbPilihKamar.removeAllItems();
+
+    // Mengatur model tabel penghuni
+    tblDaftarPenghuni.setModel(model);
+    tblDaftarPenghuni.setRowHeight(30);
+
+    // Menghubungkan repository dan service ke database
+    PenghuniRepository repo = new PenghuniRepository();
+    service = new PenghuniService(repo, repo, new KamarDAO());
+
+    // Mengatur tombol simpan
+    btnSimpanPenghuni.setText("Simpan");
+    btnSimpanPenghuni.addActionListener(e -> simpan());
+
+    // Pencarian dijalankan ketika tombol Enter ditekan
+    txtCariPenghuni.addActionListener(e -> muatTabel());
+
+       // Memilih baris tabel untuk melihat atau memperbarui data
+    tblDaftarPenghuni.getSelectionModel().addListSelectionListener(e -> {
+        if (!e.getValueIsAdjusting()) {
+            pilihBaris();
+        }
+    });
+        
+        // Menangani klik pada kolom Aksi (Keluarkan)
+    tblDaftarPenghuni.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseClicked(java.awt.event.MouseEvent e) {
+
+            // Mengetahui baris dan kolom yang diklik
+            int baris = tblDaftarPenghuni.rowAtPoint(e.getPoint());
+            int kolom = tblDaftarPenghuni.columnAtPoint(e.getPoint());
+
+            // Kolom indeks 4 adalah kolom Aksi
+            if (baris >= 0 && kolom == 4) {
+
+                // Mengambil data penghuni sesuai baris yang diklik
+                terpilih = data.get(baris);
+
+                // Menjalankan proses pengeluaran penghuni
+                hapus();
+            }
+        }
+    });
+
+    // Mengambil pilihan kamar yang tersedia dari database
+    isiPilihanKamar(null);
+
+    // Memuat data penghuni ke tabel
+    muatTabel();
+
+    // Mengembalikan form ke kondisi awal
+    bersihkan();
+}
+
+
 
     public FormDataPenghuni(String nama) {
         this();
@@ -57,141 +134,145 @@ public class FormDataPenghuni extends javax.swing.JFrame {
     private void initComponents() {
 
         jLabel1 = new javax.swing.JLabel();
-        jPanel1 = new javax.swing.JPanel();
+        lblTotalPenghuni = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        jPanel2 = new javax.swing.JPanel();
-        jPanel3 = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
-        jLabel2 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jTextField1 = new javax.swing.JTextField();
         jPanel4 = new javax.swing.JPanel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        txtNamaPenghuni = new javax.swing.JTextField();
+        txtNoHp = new javax.swing.JTextField();
+        jLabel8 = new javax.swing.JLabel();
+        btnSimpanPenghuni = new javax.swing.JButton();
+        jLabel2 = new javax.swing.JLabel();
+        txtCariPenghuni = new javax.swing.JTextField();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblDaftarPenghuni = new javax.swing.JTable();
+        ftfTanggalMasuk = new javax.swing.JFormattedTextField();
+        cmbPilihKamar = new javax.swing.JComboBox<>();
+        jButton1 = new javax.swing.JButton();
+        btnBatal = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jLabel1.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         jLabel1.setText("DATA PENGHUNI");
 
-        jPanel1.setBackground(new java.awt.Color(102, 204, 255));
+        lblTotalPenghuni.setBackground(new java.awt.Color(102, 204, 255));
 
         jLabel3.setText("Total ");
 
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
+        javax.swing.GroupLayout lblTotalPenghuniLayout = new javax.swing.GroupLayout(lblTotalPenghuni);
+        lblTotalPenghuni.setLayout(lblTotalPenghuniLayout);
+        lblTotalPenghuniLayout.setHorizontalGroup(
+            lblTotalPenghuniLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(lblTotalPenghuniLayout.createSequentialGroup()
                 .addGap(19, 19, 19)
                 .addComponent(jLabel3)
                 .addContainerGap(190, Short.MAX_VALUE))
         );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
+        lblTotalPenghuniLayout.setVerticalGroup(
+            lblTotalPenghuniLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(lblTotalPenghuniLayout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jLabel3)
-                .addContainerGap(78, Short.MAX_VALUE))
-        );
-
-        jPanel2.setBackground(new java.awt.Color(51, 204, 255));
-
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 243, Short.MAX_VALUE)
-        );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 100, Short.MAX_VALUE)
-        );
-
-        jPanel3.setBackground(new java.awt.Color(204, 204, 204));
-
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null}
-            },
-            new String [] {
-                "No", "Nama", "No Nama", "Lantai & Tipe", "Tanggal Masuk", "No Hp", "Aksi"
-            }
-        ) {
-            Class[] types = new Class [] {
-                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Integer.class, java.lang.Object.class
-            };
-
-            public Class getColumnClass(int columnIndex) {
-                return types [columnIndex];
-            }
-        });
-        jScrollPane1.setViewportView(jTable1);
-
-        jLabel2.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel2.setText("Daftar Penghuni");
-
-        jButton1.setText("jButton1");
-
-        jTextField1.setText("jTextField1");
-
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(jButton1)
-                .addContainerGap())
-            .addComponent(jScrollPane1)
-        );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap(13, Short.MAX_VALUE)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel2)
-                    .addComponent(jButton1)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 271, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(40, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
         jPanel4.setLayout(jPanel4Layout);
         jPanel4Layout.setHorizontalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 601, Short.MAX_VALUE)
+            .addGap(0, 0, Short.MAX_VALUE)
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 37, Short.MAX_VALUE)
         );
 
+        jLabel4.setText("Nama Penghuni");
+
+        jLabel5.setText("No Hp");
+
+        jLabel6.setText("Tanggal masuk");
+
+        txtNamaPenghuni.setText("Masukkan nama");
+        txtNamaPenghuni.addActionListener(this::txtNamaPenghuniActionPerformed);
+
+        txtNoHp.setText("08xxxxxx");
+        txtNoHp.addActionListener(this::txtNoHpActionPerformed);
+
+        jLabel8.setText("Kamar");
+
+        btnSimpanPenghuni.setText("SImpan");
+
+        jLabel2.setText("Daftar Penghuni");
+
+        txtCariPenghuni.setText("Cari Penghuni");
+
+        tblDaftarPenghuni.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
+            },
+            new String [] {
+                "Nama", "No Kamar", "Tanggal Masuk", "No Hp", "Aksi"
+            }
+        ));
+        jScrollPane1.setViewportView(tblDaftarPenghuni);
+
+        ftfTanggalMasuk.setText("jFormattedTextField1");
+
+        cmbPilihKamar.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        jButton1.setText("Cari");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
+
+        btnBatal.setText("Batal");
+        btnBatal.addActionListener(this::btnBatalActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 503, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel1)
+                            .addComponent(lblTotalPenghuni, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(291, 291, 291))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel4)
+                            .addComponent(jLabel2)
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(48, 48, 48)
-                                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap())
+                                .addComponent(txtCariPenghuni, javax.swing.GroupLayout.PREFERRED_SIZE, 243, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(jButton1))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                        .addComponent(txtNoHp, javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(jLabel5, javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(txtNamaPenghuni, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 107, Short.MAX_VALUE))
+                                    .addComponent(btnSimpanPenghuni))
+                                .addGap(36, 36, 36)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(btnBatal)
+                                    .addComponent(jLabel8)
+                                    .addComponent(cmbPilihKamar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel6)
+                                    .addComponent(ftfTanggalMasuk, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addGap(0, 0, Short.MAX_VALUE))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -199,171 +280,312 @@ public class FormDataPenghuni extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblTotalPenghuni, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel4)
+                    .addComponent(jLabel8))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtNamaPenghuni, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cmbPilihKamar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(33, 33, 33)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(jLabel6))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtNoHp, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(ftfTanggalMasuk, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnSimpanPenghuni)
+                    .addComponent(btnBatal))
+                .addGap(18, 18, 18)
+                .addComponent(jLabel2)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(167, 167, 167)
+                        .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(txtCariPenghuni, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jButton1))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 261, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(289, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void txtNamaPenghuniActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNamaPenghuniActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtNamaPenghuniActionPerformed
+
+    private void txtNoHpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNoHpActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtNoHpActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    // Menjalankan pencarian data penghuni
+    muatTabel();        // TODO add your handling code here:
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
+     // Mengosongkan form dan membatalkan pilihan penghuni
+    bersihkan();        // TODO add your handling code here:
+    }//GEN-LAST:event_btnBatalActionPerformed
+
     /**
      * @param args the command line arguments
      */
-    private void susunTampilan() {
-        setTitle("KostKu - Data Penghuni");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        JLabel judul = new JLabel("DATA PENGHUNI");
-        judul.setFont(new Font("Arial", Font.BOLD, 18));
-        JPanel atas = new JPanel(new BorderLayout());
-        atas.setBackground(new Color(102, 204, 255));
-        atas.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
-        atas.add(judul, BorderLayout.WEST);
-        atas.add(lblTotal, BorderLayout.EAST);
+   // Method untuk mengambil dan menampilkan data penghuni
+private void muatTabel() {
 
-        JPanel isian = new JPanel(new GridLayout(0, 1, 0, 4));
-        isian.add(new JLabel("Nama"));
-        isian.add(txtNama);
-        isian.add(new JLabel("Kamar"));
-        isian.add(cmbKamar);
-        isian.add(new JLabel("Tanggal Masuk (2026-12-08)"));
-        isian.add(txtTanggal);
-        isian.add(new JLabel("No HP"));
-        isian.add(txtHp);
+    try {
 
-        JPanel tombol = new JPanel(new GridLayout(2, 2, 6, 6));
-        tombol.add(buatTombol("Simpan", this::simpan));
-        tombol.add(buatTombol("Hapus", this::hapus));
-        tombol.add(buatTombol("Baru", this::bersihkan));
-        isian.add(new JLabel());
-        isian.add(new JLabel());
+        // Mengambil data penghuni berdasarkan kata pencarian
+        data = service.cari(txtCariPenghuni.getText());
 
-        JPanel kiri = new JPanel(new BorderLayout(0, 8));
-        kiri.setBorder(BorderFactory.createTitledBorder("Form Penghuni"));
-        kiri.add(isian, BorderLayout.NORTH);
-        JPanel bungkus = new JPanel(new BorderLayout());
-        bungkus.add(tombol, BorderLayout.NORTH);
-        kiri.add(bungkus, BorderLayout.CENTER);
+        // Menghapus isi tabel sebelumnya
+        model.setRowCount(0);
 
-        JPanel cari = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        cari.add(new JLabel("Cari nama"));
-        cari.add(txtCari);
-        cari.add(buatTombol("Cari", () -> { muatTabel(); bersihkan(); }));
-        txtCari.addActionListener(e -> { muatTabel(); bersihkan(); });
+        // Memasukkan data penghuni satu per satu ke tabel
+        for (Penghuni p : data) {
 
-        tabel.setRowHeight(26);
-        tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tabel.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) pilihBaris();
-        });
+            model.addRow(new Object[]{
 
-        JPanel kanan = new JPanel(new BorderLayout());
-        kanan.add(cari, BorderLayout.NORTH);
-        kanan.add(new JScrollPane(tabel), BorderLayout.CENTER);
+                // Nama penghuni
+                p.getNama(),
 
-        JPanel tengah = new JPanel(new BorderLayout(12, 0));
-        tengah.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        tengah.add(kiri, BorderLayout.WEST);
-        tengah.add(kanan, BorderLayout.CENTER);
+                // Nomor kamar penghuni
+                p.getNomorKamar(),
 
-        add(atas, BorderLayout.NORTH);
-        add(tengah, BorderLayout.CENTER);
-        setPreferredSize(new Dimension(980, 520));
-        pack();
-        setLocationRelativeTo(null);
-    }
+                // Tanggal masuk penghuni
+                p.getTanggalMasuk() == null
+                        ? "-"
+                        : p.getTanggalMasuk().toString(),
 
-    private JButton buatTombol(String teks, Runnable aksi) {
-        JButton b = new JButton(teks);
-        b.addActionListener(e -> aksi.run());
-        return b;
-    }
+                // Nomor HP penghuni
+                p.getNoHp() == null
+                        ? "-"
+                        : p.getNoHp(),
 
-    private void muatTabel() {
-        try {
-            data = service.cari(txtCari.getText());
-            model.setRowCount(0);
-            int no = 1;
-            for (Penghuni p : data) {
-                model.addRow(new Object[]{no++, p.getNama(), p.getNomorKamar(),
-                    p.getKeterangan(), p.getTanggalMasuk(), p.getNoHp()});
-            }
-            lblTotal.setText("Total Penghuni: " + data.size());
-        } catch (Exception e) {
-            pesan("Gagal mengambil data: " + e.getMessage());
+                // Aksi yang nantinya kita buat menjadi tombol
+                "Keluarkan"
+            });
         }
-    }
 
+        // Memperbarui jumlah total penghuni
+        jLabel3.setText("Total " + data.size());
+
+    } catch (Exception e) {
+
+        // Menampilkan pesan jika terjadi kesalahan
+        JOptionPane.showMessageDialog(
+                this,
+                "Gagal mengambil data penghuni: " + e.getMessage()
+        );
+    }
+}
+
+    
+    // Mengisi pilihan kamar dari database
     private void isiPilihanKamar(String kamarSekarang) {
-        cmbKamar.removeAllItems();
-        if (kamarSekarang != null) cmbKamar.addItem(kamarSekarang);
+
+        // Menghapus pilihan kamar sebelumnya
+        cmbPilihKamar.removeAllItems();
+
+        // Jika sedang mengedit, kamar lama tetap ditampilkan
+        if (kamarSekarang != null) {
+            cmbPilihKamar.addItem(kamarSekarang);
+        }
+
         try {
-            for (String k : service.kamarTersedia()) cmbKamar.addItem(k);
+            // Mengambil kamar yang tersedia dari service
+            for (String kamar : service.kamarTersedia()) {
+                cmbPilihKamar.addItem(kamar);
+            }
+
         } catch (Exception e) {
+            // Menampilkan pesan jika kamar gagal dimuat
             pesan("Gagal mengambil kamar: " + e.getMessage());
         }
     }
 
-    private void pilihBaris() {
-        int row = tabel.getSelectedRow();
-        if (row < 0) return;
-        terpilih = data.get(tabel.convertRowIndexToModel(row));
-        txtNama.setText(terpilih.getNama());
-        txtTanggal.setText(terpilih.getTanggalMasuk() == null ? "" : terpilih.getTanggalMasuk().toString());
-        txtHp.setText(terpilih.getNoHp() == null ? "" : terpilih.getNoHp());
-        isiPilihanKamar(terpilih.getNomorKamar());
+
+    // Mengambil data penghuni ketika salah satu baris tabel dipilih
+// Mengambil data penghuni ketika salah satu baris tabel dipilih
+private void pilihBaris() {
+
+    // Mendapatkan indeks baris yang dipilih
+    int baris = tblDaftarPenghuni.getSelectedRow();
+
+    // Menghentikan proses jika tidak ada baris yang dipilih
+    if (baris < 0) {
+        return;
     }
 
-    private void bersihkan() {
-        terpilih = null;
-        tabel.clearSelection();
-        txtNama.setText("");
-        txtTanggal.setText("");
-        txtHp.setText("");
-        isiPilihanKamar(null);
-    }
+    // Mengambil objek penghuni berdasarkan baris yang dipilih
+    terpilih = data.get(baris);
 
-    private void simpan() {
-        try {
-            service.simpan(
-                    terpilih == null ? 0 : terpilih.getId(),
-                    txtNama.getText(),
-                    (String) cmbKamar.getSelectedItem(),
-                    terpilih == null ? null : terpilih.getNomorKamar(),
-                    txtTanggal.getText(),
-                    txtHp.getText());
-            muatTabel();
-            bersihkan();
-            pesan("Data berhasil disimpan.");
-        } catch (java.sql.SQLIntegrityConstraintViolationException e) {
-            pesan("Nama penghuni sudah terdaftar.");
-        } catch (Exception e) {
-            pesan(e.getMessage());
-        }
-    }
+    // Mengisi kolom nama penghuni
+    txtNamaPenghuni.setText(terpilih.getNama());
 
-    private void hapus() {
-        if (terpilih == null) {
-            pesan("Pilih penghuni di tabel dulu.");
+    // Mengisi kolom nomor HP
+    txtNoHp.setText(
+            terpilih.getNoHp() == null
+                    ? ""
+                    : terpilih.getNoHp()
+    );
+
+    // Mengisi tanggal masuk
+    ftfTanggalMasuk.setText(
+            terpilih.getTanggalMasuk() == null
+                    ? ""
+                    : String.valueOf(terpilih.getTanggalMasuk())
+    );
+
+    // Memuat pilihan kamar dan mempertahankan kamar penghuni saat ini
+    isiPilihanKamar(terpilih.getNomorKamar());
+
+    // Memilih kamar penghuni pada ComboBox
+    cmbPilihKamar.setSelectedItem(terpilih.getNomorKamar());
+
+    // Mengubah teks tombol sesuai kondisi edit
+    btnSimpanPenghuni.setText("Perbarui");
+}
+
+    // Mengosongkan form setelah menyimpan, menghapus, atau membatalkan edit
+// Mengosongkan form setelah menyimpan, menghapus, atau membatalkan edit
+private void bersihkan() {
+
+    // Menghapus data penghuni yang sedang dipilih
+    terpilih = null;
+
+    // Mengosongkan kolom input
+    txtNamaPenghuni.setText("");
+    txtNoHp.setText("");
+    ftfTanggalMasuk.setText("");
+
+    // Memuat kembali daftar kamar yang tersedia
+    isiPilihanKamar(null);
+
+    // Tidak memilih kamar secara otomatis
+    cmbPilihKamar.setSelectedIndex(-1);
+
+    // Menghapus pilihan baris pada tabel
+    tblDaftarPenghuni.clearSelection();
+
+    // Mengembalikan tombol ke fungsi Simpan
+    btnSimpanPenghuni.setText("Simpan");
+}
+
+    // Menyimpan data penghuni baru atau memperbarui data penghuni yang dipilih
+private void simpan() {
+    try {
+        // Mengambil dan membersihkan input dari form
+        String nama = txtNamaPenghuni.getText().trim();
+        String noHp = txtNoHp.getText().trim();
+        String tanggal = ftfTanggalMasuk.getText().trim();
+        String kamar = (String) cmbPilihKamar.getSelectedItem();
+
+        // Memeriksa apakah nama sudah diisi
+        if (nama.isEmpty()) {
+            pesan("Nama penghuni harus diisi!");
+            txtNamaPenghuni.requestFocus();
             return;
         }
-        int jawab = JOptionPane.showConfirmDialog(this, "Hapus " + terpilih.getNama() + "?",
-                "Konfirmasi", JOptionPane.YES_NO_OPTION);
-        if (jawab != JOptionPane.YES_OPTION) return;
-        try {
-            service.hapus(terpilih.getId(), terpilih.getNomorKamar());
-            muatTabel();
-            bersihkan();
-        } catch (Exception e) {
-            pesan(e.getMessage());
+
+        // Memeriksa apakah nomor HP sudah diisi
+        if (noHp.isEmpty()) {
+            pesan("Nomor HP harus diisi!");
+            txtNoHp.requestFocus();
+            return;
         }
+
+        // Memeriksa apakah tanggal masuk sudah diisi
+        if (tanggal.isEmpty()) {
+            pesan("Tanggal masuk harus diisi!");
+            ftfTanggalMasuk.requestFocus();
+            return;
+        }
+
+        // Memeriksa apakah kamar sudah dipilih
+        if (kamar == null || kamar.trim().isEmpty()) {
+            pesan("Silakan pilih kamar!");
+            cmbPilihKamar.requestFocus();
+            return;
+        }
+
+        // Mengambil ID dan nomor kamar lama jika sedang mengedit
+        int id = terpilih == null ? 0 : terpilih.getId();
+        String kamarLama = terpilih == null
+                ? null
+                : terpilih.getNomorKamar();
+
+        // Memanggil service untuk menyimpan atau memperbarui data
+        service.simpan(id, nama, kamar, kamarLama, tanggal, noHp);
+
+        // Menampilkan pesan sesuai jenis proses
+        pesan(terpilih == null
+                ? "Data penghuni berhasil disimpan!"
+                : "Data penghuni berhasil diperbarui!");
+
+        // Mengosongkan form dan memperbarui tabel
+        bersihkan();
+        muatTabel();
+
+    } catch (Exception e) {
+        // Menampilkan pesan jika proses penyimpanan gagal
+        pesan("Gagal menyimpan data: " + e.getMessage());
     }
+}
+
+    // Menghapus data penghuni yang dipilih dari tabel dan database
+private void hapus() {
+    // Memastikan ada penghuni yang dipilih
+    if (terpilih == null) {
+        pesan("Pilih data penghuni yang ingin dihapus!");
+        return;
+    }
+
+    // Meminta konfirmasi sebelum menghapus data
+    int konfirmasi = JOptionPane.showConfirmDialog(
+            this,
+            "Apakah kamu yakin ingin menghapus data penghuni "
+                    + terpilih.getNama() + "?",
+            "Konfirmasi Hapus",
+            JOptionPane.YES_NO_OPTION
+    );
+
+    // Jika pengguna memilih Tidak, proses dibatalkan
+    if (konfirmasi != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    try {
+        // Menghapus data penghuni melalui service
+        service.hapus(
+                terpilih.getId(),
+                terpilih.getNomorKamar()
+        );
+
+        // Memberi informasi bahwa data berhasil dihapus
+        pesan("Data penghuni berhasil dihapus!");
+
+        // Mengosongkan form dan memperbarui tabel
+        bersihkan();
+        muatTabel();
+
+    } catch (Exception e) {
+        // Menampilkan pesan jika penghapusan gagal
+        pesan("Gagal menghapus data: " + e.getMessage());
+    }
+}
 
     private void pesan(String teks) {
         JOptionPane.showMessageDialog(this, teks);
@@ -374,16 +596,24 @@ public class FormDataPenghuni extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBatal;
+    private javax.swing.JButton btnSimpanPenghuni;
+    private javax.swing.JComboBox<String> cmbPilihKamar;
+    private javax.swing.JFormattedTextField ftfTanggalMasuk;
     private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JPanel lblTotalPenghuni;
+    private javax.swing.JTable tblDaftarPenghuni;
+    private javax.swing.JTextField txtCariPenghuni;
+    private javax.swing.JTextField txtNamaPenghuni;
+    private javax.swing.JTextField txtNoHp;
     // End of variables declaration//GEN-END:variables
 }
